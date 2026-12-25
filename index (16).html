@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>VOX // Live</title>
+<style>
+*,*::before,*::after{-webkit-tap-highlight-color:transparent!important;-webkit-touch-callout:none}
+:root{--bg:#fff;--fg:#000;--mut:#6e6e73;--card:#f5f5f7;--line:#e5e5ea;color-scheme:light}
+[data-theme=dark]{--bg:#000;--fg:#fff;--mut:#98989d;--card:#151516;--line:#2c2c2e;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transition:background .3s,color .3s}
+main{max-width:760px;margin:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:16px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:17px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+canvas{width:min(340px,80vw);aspect-ratio:1}
+#go{background:var(--fg);color:var(--bg);border:0;border-radius:99px;padding:18px 44px;font-weight:600;font-size:16px}
+#status{color:var(--mut);text-align:center;min-height:21px}
+label{display:block;width:100%}
+input[type=range]{width:100%;accent-color:var(--fg)}
+select{width:100%}
+.grid{width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.grid button{text-align:left;min-height:76px;border-radius:18px}
+.grid small{display:block;color:var(--mut)}
+.grid [aria-pressed=true]{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg);background:var(--bg)}
+.grid :disabled{opacity:.5;cursor:default}
+details{width:100%;background:var(--card);border-radius:18px;padding:14px}
+details label{margin-top:12px}
+summary{cursor:pointer;font-weight:600}
+*{transition:background-color .45s,color .45s,border-color .45s;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden}main{position:relative;z-index:1}
+button{position:relative;touch-action:manipulation}
+button,.card{--mx:50%;--my:50%}
+.grid button::after,.card::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(160px at var(--mx) var(--my),#8883,transparent);opacity:0;transition:opacity .3s}
+.grid button:hover::after,.card:hover::after{opacity:1}
+header{gap:8px;flex-wrap:wrap}header nav{display:flex;gap:8px}header button{font-size:13px}
+button i.ic{display:inline-block;font-style:normal;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}button:hover i.ic{transform:rotate(18deg) scale(1.25)}
+input,select{transition:scale .4s cubic-bezier(.34,1.56,.64,1)}input:hover,select:hover{scale:1.02}
+canvas{width:min(440px,100%);margin:-24px 0}
+.grid{position:relative}.grid button{background:color-mix(in srgb,var(--card) 70%,transparent)}
+.grid [aria-pressed=true]{box-shadow:none}
+#cap{position:absolute;border:2px solid var(--fg);border-radius:18px;pointer-events:none;transition:all .55s cubic-bezier(.34,1.4,.64,1)}
+.drawer{width:100%;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.34,1.3,.64,1)}.drawer>div{overflow:hidden}.drawer.open{grid-template-rows:1fr}.drawer label{margin-top:12px}
+.eq{display:inline-flex;gap:3px;height:14px;margin-left:10px;align-items:center}.eq b{width:3px;height:14px;background:currentColor;border-radius:2px;scale:1 .2}
+#spot{position:fixed;left:-250px;top:-250px;width:500px;height:500px;pointer-events:none;background:radial-gradient(closest-side,#6bb5ff30,transparent);opacity:0}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#8886;pointer-events:none}
+#modal{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:#0005;backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:.4s}
+#modal.open{opacity:1;visibility:visible}
+.box{width:min(560px,100%);max-height:85dvh;overflow:auto;padding:18px;border-radius:26px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(30px);scale:.85;transition:scale .5s cubic-bezier(.34,1.56,.64,1)}.open .box{scale:1}
+.tabs{display:grid;grid-template-columns:1fr 1fr;position:relative;margin:12px 0;background:var(--card);border-radius:14px}.tabs button{border:0;background:none;z-index:1}
+#pill{position:absolute;inset:3px 50% 3px 3px;background:var(--bg);border-radius:11px;transition:translate .5s cubic-bezier(.34,1.4,.64,1)}
+.card{position:relative;background:var(--card);border-radius:16px;padding:14px;margin:8px 0}.card h3{font-size:15px}
+a{color:inherit}.dl{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:var(--fg);color:var(--bg);text-decoration:none}
+footer button{border:0;background:none;font-size:12px;color:var(--mut);text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:24px;z-index:6;translate:-50% 200px;background:var(--fg);color:var(--bg);padding:12px 18px;border-radius:14px;transition:translate .5s cubic-bezier(.34,1.5,.64,1);white-space:nowrap}#toast.open{translate:-50% 0}
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--bg);font-size:56px;font-weight:700;pointer-events:none;animation:bg 1.6s forwards}
+#intro span{animation:logo 1.6s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes logo{0%{filter:blur(24px);opacity:0}40%,55%{filter:blur(0);opacity:1}100%{translate:-35vw -44vh;scale:.3;opacity:0}}
+@keyframes bg{60%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
+.seg{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;padding:3px;background:var(--card);border:1px solid var(--line);border-radius:99px}
+.seg>span:not(.ripw){position:absolute;inset:3px 50% 3px 3px;background:var(--fg);border-radius:99px;transition:translate .5s cubic-bezier(.34,1.4,.64,1),background-color .45s}
+.seg.dark>span:not(.rip){translate:100% 0}
+.seg button{border:0;background:none;border-radius:99px;padding:7px 12px;z-index:1}
+.seg button[aria-pressed=true]{color:var(--bg)}
+#ai{width:100%;min-height:52px;display:grid;place-items:center;text-align:center;font-size:18px;font-weight:600;color:var(--fg);position:relative;z-index:2}
+#ai span{grid-area:1/1}
+#mode{font-size:13px}
+#plate{width:100%;text-align:left;padding:14px 40px 14px 16px;border-radius:18px}
+#plate i{position:absolute;right:16px;top:12px;font-style:normal;font-size:20px;transition:rotate .5s cubic-bezier(.34,1.56,.64,1)}#plate[aria-expanded=true] i{rotate:180deg}
+#cat{margin-top:-8px}.glass{padding:12px;border:1px solid var(--line);border-radius:20px;background:color-mix(in srgb,var(--card) 60%,transparent);backdrop-filter:blur(20px)}
+#q{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px}
+#cats{display:flex;gap:6px;overflow-x:auto;padding:10px 0}#cats button{white-space:nowrap;font-size:13px;flex:none}#cats [aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.grid{max-height:360px;overflow:auto;padding:4px}.grid button[hidden]{display:none}
+.sr{font-size:12px;color:var(--mut)}#ai{min-height:80px}
+#star{animation:glow 2.8s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 18px #6bb5ff99}}#star:active i{transform:rotate(180deg) scale(1.4)}
+#smenu{position:fixed;z-index:4;right:12px;top:calc(env(safe-area-inset-top) + 66px);width:min(320px,calc(100vw - 24px));display:grid;gap:8px;padding:10px;border-radius:22px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(24px);opacity:0;visibility:hidden;scale:.85;transform-origin:top right;transition:opacity .3s,visibility .3s,scale .45s cubic-bezier(.2,1.2,.3,1)}
+#smenu.open{opacity:1;visibility:visible;scale:1}#smenu button{text-align:left}#smenu :disabled{opacity:.45}
+#age{position:fixed;inset:0;z-index:4;overflow:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 24px);opacity:0;visibility:hidden;translate:0 30px;transition:opacity .45s,visibility .45s,translate .55s cubic-bezier(.2,.9,.3,1)}
+#age.open{opacity:1;visibility:visible;translate:0 0}#slot{width:min(400px,90vw);flex:none;cursor:pointer}#slot canvas{width:100%;margin:0}
+#atext{font-size:18px;font-weight:600;max-width:460px;white-space:pre-line}#age small{color:var(--mut);max-width:420px}
+.sv{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}.sv.f{fill:currentColor;width:24px;height:24px;vertical-align:middle}
+#plate i{display:flex;top:50%;margin-top:-9px}
+#star,#star:hover,#star:active,[data-theme=dark] #star{background:transparent;border:0;box-shadow:none;backdrop-filter:none;animation:none;color:var(--fg);padding:8px}
+#star .rip{display:none}#star i.ic{display:flex;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}#star:hover i.ic{transform:rotate(36deg) scale(1.18)}#star:active i.ic{transform:rotate(72deg) scale(.9)}
+button{height:auto;min-height:46px;padding:12px 24px;line-height:1.3;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none}
+button[hidden]{display:none!important}button::after{border-radius:inherit}
+header nav{flex-wrap:wrap;justify-content:flex-end}header button{padding:12px 14px}#star{padding:8px;min-width:44px}
+.seg button{min-height:40px;padding:8px 12px}.tabs button,#cats button{padding:10px 12px}
+.grid button{flex-direction:column;align-items:flex-start;white-space:normal;text-align:left;padding:12px 14px;gap:2px}
+#plate{justify-content:flex-start;white-space:normal;text-align:left;padding:12px 44px 12px 16px;flex-wrap:wrap}
+.ripw{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+main{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),visibility .45s;transform-origin:50% 40vh}
+body.aging main{opacity:0;transform:scale(.96);visibility:hidden}
+#age{translate:none;transform:scale(1.04);overscroll-behavior:contain;transition:all .45s cubic-bezier(.22,1,.36,1)}
+#age.open{transform:scale(1)}
+#slot{aspect-ratio:1}#slot canvas{display:block}
+#atext{min-height:11em;width:100%;font-size:17px}
+#again{transition:opacity .45s,visibility .45s,transform .2s}
+#again[hidden]{display:inline-flex!important;visibility:hidden;opacity:0}
+#ecg,#verdict,#liego{display:none}#age.lie #ecg{display:block;width:min(420px,90vw);height:70px;flex:none}
+#age.lie #liego{display:inline-flex;background:var(--fg);color:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;border-radius:99px}
+#age.lie #verdict{display:block;min-height:76px;max-width:420px;padding:12px 20px;border-radius:20px;border:1px solid var(--line);background:var(--card);opacity:0;transform:translateY(12px);transition:all .45s cubic-bezier(.22,1,.36,1)}
+#age.lie #verdict.show{opacity:1;transform:none}#verdict small{display:block;margin-top:4px}
+#age.lie #slot{width:min(320px,72vw,38vh)}#age.lie #atext{min-height:3em}
+#smenu{top:auto;left:0;right:0;bottom:0;margin:auto;width:min(560px,100%);max-height:78vh;overflow-y:auto;overscroll-behavior:contain;grid-template-columns:1fr 1fr;gap:10px;padding:16px 14px calc(env(safe-area-inset-bottom) + 16px);border-radius:28px 28px 0 0;box-shadow:0 -12px 48px #0003;transform-origin:bottom;scale:1;transform:translateY(105%) scale(.94);transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .45s,visibility .45s}
+#smenu.open{transform:none}
+#smenu button{flex-direction:column;align-items:flex-start;white-space:normal;min-height:84px;padding:14px;border-radius:18px;font-size:14px;opacity:0;translate:0 24px;transition:opacity .4s,translate .45s cubic-bezier(.22,1,.36,1),transform .2s}
+#smenu.open button{opacity:1;translate:0 0;transition-delay:calc(var(--i,0)*35ms)}#smenu.open button:active{transform:scale(.96);transition-delay:0s}
+main{transition:opacity .45s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),filter .45s,visibility .45s}
+body.sheet main{transform:scale(.94);filter:blur(7px)}
+#badge{font-size:13px;font-weight:600;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);flex:none}
+.tabs{width:100%;box-sizing:border-box;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tabs button{min-width:0;width:100%;text-align:center;padding:10px 4px;gap:0;font-size:clamp(10px,3.1vw,14px);overflow-wrap:normal}
+main,#age,#smenu{padding-bottom:calc(env(safe-area-inset-bottom) + 90px)!important}
+button,summary,.seg,header,#smenu,#plate,#slot,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,input,select,summary,canvas{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%}body{min-height:100vh;min-height:100dvh}
+main{max-width:680px}#age>*{max-width:min(100%,560px)}
+@supports (height:1dvh){#smenu{max-height:78dvh}main{transform-origin:50% 40dvh}#age{height:100dvh;bottom:auto}#age.lie #slot{width:min(320px,72vw,38svh)}}
+#age{padding-top:calc(env(safe-area-inset-top) + 16px)}
+#orb,#orb2{transform:translate3d(0,0,0)}#smenu,#age{will-change:transform,opacity}
+.lite *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.lite body.sheet main,.lite.lite body.sheet main{filter:none}.lite #smenu,.lite .box{background:var(--bg)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}body.sheet main{filter:none}#spot{display:none}}
+#talk,#talk:hover,#talk:active{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:8px;min-width:44px;color:var(--fg)}#talk .ripw{display:none}
+#talk svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none}#talk path{transform-box:fill-box;transform-origin:center}
+#talk:hover path,#talk:active path{animation:bar .8s ease-in-out infinite}#talk path:nth-child(2n){animation-delay:.15s}#talk path:nth-child(3){animation-delay:.3s}@keyframes bar{50%{transform:scaleY(.55)}}
+#tv{position:fixed;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 90px);opacity:0;visibility:hidden;transform:scale(1.05);transition:all .45s cubic-bezier(.22,1,.36,1)}
+#tv.open{opacity:1;visibility:visible;transform:none}
+@keyframes calm{50%{filter:brightness(1.12) saturate(1.2)}}
+#tst{color:var(--mut);font-size:16px;min-height:24px}#tsub{max-width:480px;max-height:18vh;overflow:auto;font-size:15px;min-height:1px}
+#tbar{display:flex;gap:28px}#tbar button{width:60px;height:60px;padding:0;border-radius:50%}
+#tglow{position:absolute;inset:8%;border-radius:50%;background:radial-gradient(closest-side,#6bb5ff,#6bb5ff00);opacity:0;will-change:transform,opacity;filter:blur(18px)}
+.dots i{font-style:normal;animation:tdot 1.2s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@keyframes tdot{0%,100%{opacity:.2}50%{opacity:1}}
+#tbar #tmute{transition:background-color .35s cubic-bezier(.22,1,.36,1),color .35s cubic-bezier(.22,1,.36,1),border-color .35s,scale .35s cubic-bezier(.34,1.56,.64,1)}
+#tbar #tmute:active{scale:.92}
+#tbar #tmute[aria-pressed=true]{background:rgba(239,68,68,.12);color:#f0605d;border-color:rgba(239,68,68,.3)}
+#tmute .slash{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .3s ease,opacity 0s .3s}
+#tmute[aria-pressed=true] .slash{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s ease,opacity 0s}
+#fly{position:fixed;left:0;top:0;width:0;height:0;z-index:5;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1),width .6s cubic-bezier(.22,1,.36,1),height .6s cubic-bezier(.22,1,.36,1),opacity .4s ease}
+#fin{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .5s cubic-bezier(.22,1,.36,1)}
+#fly #orb{position:relative;display:block;width:100%;height:100%;margin:0}
+#fly.muted #fin{transform:translate3d(0,14px,0) scale(.88);filter:saturate(.22) brightness(1.06)}
+#fly.think #orb{animation:calm 2.6s ease-in-out infinite}
+body.talking main{opacity:0;transform:translateY(20px);visibility:hidden}
+#tmid{position:fixed;left:0;right:0;top:var(--tt,60%);bottom:calc(env(safe-area-inset-bottom) + 170px);padding:0 24px;overflow-y:auto;text-align:center}
+#tmid #tst{margin:0 auto;max-width:420px;line-height:1.4}
+#tsub{margin:0 auto;max-height:11vh}
+.lite #tglow{filter:none}
+#swapb,#swapb:hover,#swapb:active{background:transparent;border:0;box-shadow:none;backdrop-filter:none;padding:8px;min-width:44px;color:var(--fg)}#swapb .ripw{display:none}
+#swapb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#swapb path{transition:transform .45s cubic-bezier(.22,1,.36,1)}
+#swapb:hover path:first-child,#swapb:active path:first-child{transform:translateX(2px)}#swapb:hover path:last-child,#swapb:active path:last-child{transform:translateX(-2px)}
+header nav{gap:4px}
+#swap{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-end;justify-content:center;background:#0005;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s}
+#swap.open{opacity:1;visibility:visible}
+.sbox{width:min(600px,100%);max-height:88vh;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-radius:28px 28px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 90px);transform:translateY(60px) scale(.96);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+#swap.open .sbox{transform:none}.shead{display:flex;justify-content:space-between;align-items:center}#sx{padding:10px;min-width:44px}
+.stabs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--card);border-radius:14px;margin:12px 0}
+.stabs button{border:0;background:none;min-width:0;padding:10px 4px;font-size:clamp(11px,3.3vw,14px);z-index:1}
+#spill{position:absolute;inset:3px 50% 3px 3px;background:var(--bg);border-radius:11px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.lite #swap{background:#0008}
+#twave{width:min(300px,80vw);height:40px;display:block;margin:0 auto 4px}
+#tbar #tgear{width:60px;height:60px}
+.vmod{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:#0009;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .45s cubic-bezier(.22,1,.36,1),visibility .45s;color-scheme:dark}
+.vmod.open{opacity:1;visibility:visible}.vbox{width:min(400px,100%);max-height:85dvh;overflow:auto;background:#1c1c1e;color:#fff;border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:12px;text-align:center;transform:scale(.9);transition:transform .45s cubic-bezier(.22,1,.36,1)}
+.open .vbox{transform:none}.vbox label{text-align:left}.vbox input:not([type=radio]){font:inherit;background:#2c2c2e;color:#fff;border:0;border-radius:12px;padding:12px;width:100%}.vbox p{font-size:14px;color:#aeaeb2}.vbox button{background:#fff;color:#000;border:0}
+#thint{opacity:.45;color:var(--fg);font-size:12px;line-height:1.4;margin:0 auto 6px;max-width:340px}#thint .sv{width:14px;height:14px;vertical-align:-2px}
+#fly.think #orb{animation:calm 2.6s ease-in-out infinite,think-spin 6s linear infinite}@keyframes think-spin{to{rotate:360deg}}
+.vbox select{font:inherit;background:#2c2c2e;color:#fff;border:0;border-radius:12px;padding:12px;width:100%}
+#tmid{bottom:calc(env(safe-area-inset-bottom) + 160px)}
+#accb{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:var(--fg);color:var(--bg);font-weight:700}
+#auth{position:fixed;inset:0;z-index:10;overflow:auto;display:flex;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 90px);background:var(--bg);text-align:center;opacity:0;visibility:hidden;transform:scale(1.04);transition:all .5s cubic-bezier(.22,1,.36,1)}
+#auth.open{opacity:1;visibility:visible;transform:none}.abox{margin:auto;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}.abox>*,#aform>*{animation:arise .6s cubic-bezier(.22,1,.36,1) both}.abox>:nth-child(3){animation-delay:.08s}.abox>:nth-child(4){animation-delay:.16s}.abox>:nth-child(5){animation-delay:.24s}
+@keyframes arise{from{opacity:0;translate:0 18px}}.abox h2{font-size:30px}.amut{color:var(--mut);font-size:13px}
+
+
+#aform{display:flex;flex-direction:column;gap:10px}#aform input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}#aform input[hidden]{display:none}
+#amsg{color:#e5484d;font-size:13px;min-height:18px}#ago{background:var(--fg);color:var(--bg);border:0}
+#ago.load::after{content:"";width:16px;height:16px;border:2px solid var(--bg);border-top-color:transparent;border-radius:50%;animation:think-spin .7s linear infinite;opacity:1;position:static;background:none}
+#aava{width:72px;height:72px;margin:auto;flex:none;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;font-size:26px;font-weight:700}
+
+
+
+#aform input{color:var(--fg);border:1px solid #6e6e7388}#aform input::placeholder{color:var(--mut);opacity:1}#aform input:focus{border-color:var(--fg)}
+#aava{overflow:hidden}#aava img{width:100%;height:100%;object-fit:cover}
+#atabs{display:grid;grid-template-columns:1fr 1fr;position:relative;width:100%;background:#f0f0f2;border-radius:14px;padding:4px;box-sizing:border-box}
+#atabs button{position:relative;z-index:2;width:100%;min-width:0;padding:12px 4px;border:none;background:transparent;box-shadow:none;transform:none!important;font-size:15px;font-weight:600;color:#111;text-align:center;cursor:pointer}
+#aind{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);background:#fff;border-radius:10px;z-index:1;box-shadow:0 1px 4px #0002;pointer-events:none;transition:transform .25s ease}
+#acc .vbox{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+#prows,#pacts{display:flex;flex-direction:column;gap:8px}.prow{display:flex;justify-content:space-between;gap:12px;background:var(--card);border-radius:12px;padding:12px;font-size:14px;text-align:left}.prow b{overflow-wrap:anywhere;text-align:right;min-width:0}.prow span{color:var(--mut)}
+#acc button{background:var(--card);color:var(--fg)}#acc #pout{color:#e5484d}#acc #aava{background:var(--fg);color:var(--bg)}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:8px}
+header>#theme{margin-left:auto;flex:none}header nav{width:100%;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:6px}
+html{scrollbar-gutter:stable}
+#acc,#fr{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none}
+header>.br{width:100%;height:0}header>#info{margin-left:auto}header nav{width:auto;flex-wrap:nowrap;gap:0}header nav button{min-width:40px;padding:8px 6px}header>#theme{margin-left:auto}#theme button{padding:8px;font-size:12px}
+#frb,#frb:hover,#frb:active{background:transparent;border:0;box-shadow:none;color:var(--fg)}#frb .ripw{display:none}#frb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}#frb:active svg{transform:scale(.8)}
+#orb{position:absolute;visibility:hidden;pointer-events:none;width:360px;top:0}
+#eq{width:min(420px,100%);height:180px;margin:12px 0}
+#fr .vbox{background:var(--bg);color:var(--fg);height:min(520px,85dvh)}#fr button{background:var(--card);color:var(--fg)}
+#fr #ftabs [aria-selected=true]{background:var(--fg);color:var(--bg)}
+#flist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.frow{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:8px 10px;text-align:left;flex:none;transition:all .35s}.frow span{flex:1;min-width:0;overflow-wrap:anywhere}.frow button{padding:8px 10px;font-size:13px;min-height:38px}#fr .frow button{background:var(--bg)}.frow.gone{opacity:0;transform:translateX(40px)}
+.fnote{font-size:12px!important}
+#call{position:fixed;inset:0;z-index:9;overflow:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px 16px 90px;text-align:center;opacity:0;visibility:hidden;transform:scale(1.04);transition:all .45s cubic-bezier(.22,1,.36,1)}#call.open{opacity:1;visibility:visible;transform:none}
+#call canvas{width:min(420px,100%);height:110px;flex:none}#call small,#cstat{color:var(--mut)}#cfx{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;width:min(320px,100%)}
+#cbar{display:flex;gap:28px}#cbar button{width:60px;height:60px;padding:0;border-radius:50%}#cbar #cend{background:#e5484d;color:#fff;border:0}
+#cbar #cmute[aria-pressed=true]{background:rgba(239,68,68,.12);color:#e5484d}#cmute .slash{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .3s,opacity 0s .3s}#cmute[aria-pressed=true] .slash{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .3s}
+#orb{display:none}#eq{width:min(240px,70vw);height:130px}#slot{aspect-ratio:auto!important;width:min(240px,70vw)!important;margin:0 auto}#slot canvas{width:100%;height:120px}
+.ava{width:72px;height:72px;margin:0 auto;flex:none;border-radius:50%;overflow:hidden;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-size:26px;font-weight:700}.ava img{width:100%;height:100%;object-fit:cover}
+#call .ava{width:64px;height:64px}#call canvas{width:200px;height:80px}.who{display:flex;flex-direction:column;align-items:center;gap:4px}
+#cin{display:flex;gap:12px}#cin[hidden]{display:none}
+#pown{display:flex;flex-direction:column;gap:8px}#pown[hidden]{display:none}.pbtn{display:block;padding:12px;border-radius:12px;background:var(--card);cursor:pointer}#pfile{position:fixed;left:-999px;opacity:0}
+#acc .vbox{max-height:88dvh;overflow-y:auto}
+.vf{display:inline-flex;position:relative;vertical-align:-3px;margin-left:5px;cursor:pointer}.vf svg{width:17px;height:17px}.vf::after{content:"Подтверждённый аккаунт";position:absolute;left:50%;bottom:130%;translate:-50% 4px;white-space:nowrap;background:#1d9bf0;color:#fff;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .25s,translate .25s;z-index:5}.vf:hover::after,.vf.tip::after{opacity:1;translate:-50% 0}
+.frow{flex-wrap:wrap}.frow .nm{cursor:pointer;min-width:120px}
+#fr{color-scheme:light}[data-theme=dark] #fr{color-scheme:dark}
+#fr #fq{background:#f2f2f7;color:#111111;border:1px solid #d1d1d6;border-radius:999px;padding:10px 16px;width:100%;flex:none}#fr #fq[hidden]{display:none}
+#fr #fq::placeholder{color:#6e6e73;opacity:1}[data-theme=dark] #fr #fq{background:#1c1c1e;color:#ffffff;border-color:#3a3a3c}
+#fr #ftabs{display:inline-flex;position:relative;align-self:center;flex:none;max-width:100%;gap:2px;padding:3px;border-radius:999px;background:#f2f2f4}
+#fr #ftabs button{position:relative;z-index:2;min-width:0;min-height:0;margin:0;padding:7px clamp(8px,2.8vw,14px);font-size:13px;line-height:1.3;white-space:nowrap;border:none;border-radius:999px;background:transparent;box-shadow:none;transform:none!important;color:#111111;transition:color .95s ease}
+#fr #ftabs button[aria-selected=true]{color:#ffffff}
+#find{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:999px;background:#000000;z-index:1;pointer-events:none;transition:transform 1.1s cubic-bezier(.22,1,.36,1),width 1.1s cubic-bezier(.22,1,.36,1)}
+[data-theme=dark] #fr #ftabs{background:#1e1e20}[data-theme=dark] #fr #ftabs button{color:#ffffff}[data-theme=dark] #fr #ftabs button[aria-selected=true]{color:#000000}[data-theme=dark] #find{background:#ffffff}
+/* без системных рамок при касании и клике; при навигации с клавиатуры фокус остаётся виден */
+button:focus:not(:focus-visible),label:focus:not(:focus-visible),summary:focus:not(:focus-visible),select:focus:not(:focus-visible),canvas:focus,[role=button]:focus:not(:focus-visible),[tabindex]:focus:not(:focus-visible){outline:none!important}
+button,label,summary,[role=button],.card,.frow .nm,.frow .ava,.vf{-webkit-user-select:none;user-select:none}
+button::-moz-focus-inner{border:0}
+</style>
+</head>
+<body>
+<script>try{if(localStorage.getItem('vox_theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<div id="intro"><span>VOX</span></div><div id="spot"></div>
+<main>
+<header><h1>VOX // Live</h1><button id="info"><i class="ic"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></i> Гайд и инфо</button><i class="br"></i><nav><button id="accb" aria-label="Профиль">V</button><button id="frb" aria-label="Друзья"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3.5 5.5"/></svg></button><button id="swapb" aria-label="Подмена голоса" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4"/><path d="M20 16H5M9 12l-4 4 4 4"/></svg></button><button id="star" aria-label="Особые функции" aria-expanded="false"><i class="ic"><svg class="sv f" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></i></button></nav><div id="theme" class="seg" role="group" aria-label="Тема"><span></span><button aria-pressed="true">Светлая</button><button aria-pressed="false">Тёмная</button></div></header>
+<div id="ai" aria-live="polite"><span>Проверьте свой голос</span></div>
+<canvas id="orb" aria-label="Живая голосовая сфера"></canvas><canvas id="eq" aria-hidden="true"></canvas>
+<p id="thint"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-6a8 8 0 0 1 16 0v6"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg> Для лучшего звука и защиты от эха рекомендуем использовать наушники</p>
+<button id="go">ВКЛЮЧИТЬ ЭФИР</button>
+<div id="mode" class="seg" role="group" aria-label="Режим задержки"><span></span><button aria-pressed="true">Повтор через 1 сек</button><button aria-pressed="false">Мгновенно (0 сек)</button></div>
+<button id="plate"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Голос: <b id="vname">Мой голос (Оригинал)</b> <i><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></i></button>
+<div class="drawer" id="cat"><div><div class="glass"><input id="q" type="search" placeholder="Поиск по названию" aria-label="Поиск голоса"><div id="cats"></div><div class="grid" id="grid"></div></div></div></div>
+<label class="sr"><input id="asr" type="checkbox"> Распознавание речи (браузер может отправлять звук на серверы своего разработчика)</label>
+<div id="status" role="status">Наденьте наушники, чтобы не было свиста</div>
+<label>Микрофон (вход) <select id="mic"><option value="">По умолчанию</option></select></label>
+<label>Вывод звука (динамик) <select id="out"><option value="">По умолчанию</option></select></label>
+<button id="more"><i class="ic"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i> Тонкая подстройка</button>
+<div class="drawer"><div>
+<label>Громкость мониторинга<input id="vol" type="range" min="0" max="150" value="80"></label>
+<label>Тон (Pitch): <b id="pv">0</b> полутонов<input id="pitch" type="range" min="-12" max="12" step="0.5" value="0"></label>
+<label>Тембр (Теплота): теплее ↔ ярче<input id="tone" type="range" min="-10" max="10" value="0"></label>
+</div></div>
+<footer><button id="policy">Политика конфиденциальности</button></footer>
+</main>
+<div id="modal"><div class="box" role="dialog" aria-modal="true"><button id="x" aria-label="Закрыть"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="tabs"><span id="pill"></span><button>Проверка голоса</button><button>Конфиденциальность</button></div><section><h3>Гайд: как работает проверка голоса</h3><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg> Шаг 1. Включите эфир</h3><p>Наденьте наушники, нажмите <b>«ВКЛЮЧИТЬ ЭФИР»</b>, разрешите доступ к микрофону и убедитесь, что выбран режим <b>«Повтор через 1 сек»</b>. Через динамики повтор может снова попасть в микрофон.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Шаг 2. Проверьте настоящий голос</h3><p>Выберите карточку <b>«Мой голос (Оригинал)»</b> и скажите фразу. Через 1 секунду услышите себя без эффектов. Это близко к тому, как вас слышат другие, но зависит от микрофона и наушников.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 4 8 0M9 9h.01M15 9h.01"/></svg> Шаг 3. Попробуйте другие голоса</h3><p>Выберите женский, мужской или забавный голос ниже. Ваши слова будут повторяться через 1 секунду новым голосом.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Шаг 4. Настройка и наушники</h3><p>Откройте <b>«Тонкая подстройка»</b>, чтобы изменить тон и тембр. Режим <b>«Мгновенно (0 сек)»</b> убирает повтор: проверяйте в нём только в наушниках. Небольшая техническая задержка останется.</p></div></section><section hidden><div class="card"><h3>Аккаунт и звонки</h3><p>Аккаунт хранится в этом браузере, имя и логин дублируются в cookie. Для звонков используется сторонний сервис PeerJS: тот, кто знает ваш логин, может увидеть имя и фото и отправить заявку. Звук идёт напрямую между устройствами, поэтому собеседник может узнать ваш IP-адрес. Звонить могут только друзья.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg> Обработка звука в браузере</h3><p>Изменение тембра и высоты тона, а также повтор голоса работают на 100% локально на вашем устройстве через Web Audio API.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Распознавание речи</h3><p>Для живого диалога с помощником используется встроенная служба распознавания речи вашего браузера (Web Speech API). Она может отправлять звук с микрофона на серверы разработчика браузера (в Chrome это Google), где действует его политика конфиденциальности. У самого сайта нет базы данных, он не записывает и не сохраняет ваши аудиозаписи. Хостинг может вести обычные журналы посещений. Распознавание выключено, пока вы не поставите галочку на главном экране.</p></div><div class="card"><h3><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Полный контроль</h3><p>Доступ к микрофону включается только после вашего разрешения. Сайт использует микрофон, только пока активна кнопка эфира.</p></div></section><button id="ok">Всё понятно</button></div></div><div id="smenu"><button id="goage"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg> Анализ возраста по голосу</button><button id="golie"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg> Детектор лжи</button></div>
+<div id="age" role="dialog" aria-label="Возраст по голосу"><button id="aback"><svg class="sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> К 100 голосам</button><div id="badge"></div><div id="slot"><canvas id="orb2" aria-hidden="true"></canvas></div><p id="atext" aria-live="polite"></p><canvas id="ecg" aria-hidden="true"></canvas><div id="verdict" role="status"></div><button id="liego">ВКЛЮЧИТЬ ЭФИР</button><button id="again" hidden>Попробовать снова</button></div>
+<div id="swap" role="dialog" aria-modal="true" aria-label="Подмена голоса"><div class="sbox"><div class="shead"><h3>Подмена голоса</h3><button id="sx" aria-label="Закрыть"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="stabs"><span id="spill"></span><button aria-selected="true">На компьютере (ПК)</button><button aria-selected="false">На телефоне</button></div><div class="spane"><div class="card"><h3>Шаг 1. Установка виртуального кабеля</h3><p>Скачайте и установите бесплатный драйвер <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">VB-Cable (VB-Audio Virtual Cable)</a>, после установки перезагрузите компьютер. Он создаст виртуальный микрофон для передачи звука с сайта в звонок или игру.</p></div><div class="card"><h3>Шаг 2. Выбор голоса и запуск эфира</h3><p>Выберите в главном меню VOX // Live любой из 100 голосов, переключите режим на <b>«Мгновенно (0 сек)»</b> и нажмите <b>«ВКЛЮЧИТЬ ЭФИР»</b>. Затем откройте <b>«Параметры звука Windows»</b> → <b>«Параметры громкости приложений и устройств»</b> (в Windows 11 это <b>«Микшер громкости»</b>) и для своего браузера поставьте устройство вывода <b>«CABLE Input (VB-Audio Virtual Cable)»</b>. Другой путь: выбрать его на сайте в списке <b>«Вывод звука»</b>.</p></div><div class="card"><h3>Шаг 3. Подключение в звонке или игре</h3><p>Откройте настройки звука Discord, Telegram, браузера или голосового чата игры (Roblox, CS2, Dota и др.) и в графе <b>«Микрофон / Устройство ввода»</b> выберите <b>«CABLE Output (VB-Audio Virtual Cable)»</b>. Теперь ваши слова будут звучать для собеседников выбранным на сайте голосом. Вкладку с сайтом не закрывайте.</p></div><div class="card"><h3>После звонка</h3><p>Нажмите <b>«ОСТАНОВИТЬ»</b>, верните браузеру обычное устройство вывода, а в звонке или игре выберите свой микрофон.</p></div></div><div class="spane" hidden><div class="card"><h3>Шаг 1. Выбор голоса на сайте</h3><p>Выберите на сайте VOX // Live любой из 100 голосов и подготовьтесь нажать <b>«ВКЛЮЧИТЬ ЭФИР»</b>.</p></div><div class="card"><h3>Шаг 2. Передача в звонок или игру</h3><p>Мобильные системы не дают сайту подменить микрофон в звонке, поэтому откройте сайт с выбранным голосом на ноутбуке или втором телефоне, включите режим <b>«Мгновенно (0 сек)»</b> и нажмите <b>«ВКЛЮЧИТЬ ЭФИР»</b>. Направьте звук на микрофон основного телефона, включив на нём громкую связь. Для звука без эха соедините устройства проводом через аудиоадаптер TRRS (переходник микрофон/наушники); может понадобиться кабель с аттенюатором.</p></div></div></div></div>
+<div id="tset" class="vmod" role="dialog" aria-modal="true" aria-label="Настройки ответов"><div class="vbox"><h3>Режим ответов</h3>
+<label><input type="radio" name="brain" value="local"> Встроенный собеседник (без ключа)</label><label><input type="radio" name="brain" value="api"> Через API (OpenAI, OpenRouter, Groq)</label>
+<label for="vpick">Голос ответов</label><select id="vpick"></select><button id="vdef" type="button">По умолчанию / Обычный голос</button><input id="akey" type="password" placeholder="API-ключ" autocomplete="off"><input id="amodel" placeholder="Модель (можно не заполнять)">
+<p>Ключ хранится в этом браузере и отправляется только выбранному сервису. Не вписывайте его в код сайта.</p><button id="tsave">Готово</button></div></div>
+<div id="nosr" class="vmod" role="alertdialog" aria-modal="true"><div class="vbox"><p>В вашем браузере не поддерживается голосовое распознавание речи. Попробуйте открыть сайт в Google Chrome или другом браузере</p><button id="nosrok">Понятно</button></div></div>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Вход в VOX // Live"><div class="abox">
+<h2>VOX // Live</h2><p class="amut">Добро пожаловать</p>
+<div id="atabs"><span id="aind"></span><button type="button" aria-selected="true">Регистрация</button><button type="button" aria-selected="false">Вход</button></div>
+<form id="aform" novalidate><input id="aname" placeholder="Имя" autocomplete="name"><input id="alogin" placeholder="Email или логин" autocomplete="username"><input id="apass" type="password" placeholder="Пароль (от 6 символов)" autocomplete="new-password"><p id="amsg" role="alert"></p><button id="ago">Создать аккаунт</button></form>
+</div></div>
+<div id="fr" class="vmod" role="dialog" aria-modal="true" aria-label="Друзья"><div class="vbox"><h3>Друзья</h3><div id="ftabs"><span id="find"></span><button data-t="1" aria-selected="true">Поиск</button><button data-t="0" aria-selected="false">Мои друзья</button><button data-t="2" aria-selected="false">Заявки</button></div><input id="fq" placeholder="Имя пользователя" hidden><div id="flist"></div><p class="fnote">Чтобы найти человека на другом устройстве, введите его логин целиком. Он должен быть в сети</p><button id="fclose">Закрыть</button></div></div>
+<div id="call" role="dialog" aria-modal="true" aria-label="Голосовой чат"><div class="who"><div class="ava" id="avp"></div><h3 id="cname"></h3></div><canvas id="eqp"></canvas><div class="who"><div class="ava" id="avm"></div><small>Вы</small></div><canvas id="eqm"></canvas><p id="cstat" role="status"></p><select id="cfx" aria-label="Эффект голоса"></select><div id="cin" hidden><button id="cyes">Принять</button><button id="cno">Отклонить</button></div><div id="cbar"><button id="cmute" aria-label="Микрофон" aria-pressed="false"><svg class="sv" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" pathLength="1" d="M4 4l16 16"/></svg></button><button id="cend" aria-label="Завершить звонок"><svg class="sv" viewBox="0 0 24 24"><path d="M3 15c5-6 13-6 18 0l-3 3-3-2v-3h-6v3l-3 2z"/></svg></button></div><audio id="raudio" autoplay playsinline></audio></div>
+<div id="acc" class="vmod" role="dialog" aria-modal="true" aria-label="Профиль"><div class="vbox"><div id="aava" class="ava"></div><h3 id="pname"></h3><div id="prows"></div><div id="pacts"><div id="pown"><label class="pbtn" for="pfile">Загрузить фото</label><input type="file" id="pfile" accept="image/*"><button id="preset">Сбросить аватар</button><button id="pout">Выйти из аккаунта</button></div><button id="pclose">Закрыть</button></div></div></div>
+<div id="fly" aria-hidden="true"><div id="fin"><div id="tglow"></div></div></div>
+<div id="tv" role="dialog" aria-label="Голосовой режим"><div></div><div id="tmid"><canvas id="twave" aria-hidden="true"></canvas><p id="tst" role="status"></p><p id="tsub"></p></div>
+<div id="tbar"><button id="tgear" aria-label="Настройки ответов"><svg class="sv" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button><button id="tmute" aria-label="Выключить микрофон" aria-pressed="false"><svg class="sv" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="slash" pathLength="1" d="M4 4l16 16"/></svg></button><button id="tx" aria-label="Выйти"><svg class="sv" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+window.AudioContext=window.AudioContext||window.webkitAudioContext;
+const LITE=(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4,CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(LITE)document.documentElement.classList.add('lite');
+function micText(e){
+ if(!window.isSecureContext)return 'Сайт открыт без HTTPS, поэтому микрофон недоступен. Откройте адрес, начинающийся с https://';
+ if(!navigator.mediaDevices||!window.AudioContext)return 'Этот браузер не поддерживает работу с микрофоном. Обновите его или откройте сайт в Chrome, Safari или Яндекс Браузере';
+ if(e?.name==='NotAllowedError'||e?.name==='SecurityError')return 'Доступ к микрофону запрещён. Нажмите на значок замка у адреса сайта, разрешите микрофон и обновите страницу';
+ if(e?.name==='NotFoundError'||e?.name==='OverconstrainedError')return 'Микрофон не найден. Подключите его или выберите другой в списке';
+ if(e?.name==='NotReadableError')return 'Микрофон занят другим приложением. Закройте его и попробуйте снова';
+ return 'Не получилось включить микрофон. Обновите страницу и попробуйте ещё раз';
+}
+// name, note, pitch, bass dB, mid dB, mid Hz, treble dB
+// название, подпись, тон, бас dB, середина dB, Гц, верх dB, «теплота», эффекты
+// имя|тон,бас,середина,Гц,верх|эффекты: h/l срез, d перегруз, r модуляция, f её частота, e эхо, t время, b повторы, n шум
+const RAW=[`Мой голос (Оригинал)|0,0,0,1000,0`,
+`Мягкий|5,-4,1,1500,-5
+Звонкий|7,-6,2,2800,4
+Аниме / Милый|9,-8,2,2500,3|h260
+Строгий|3,-1,4,900,-3
+Нежный|4.5,-3,-1,2000,-2
+Бархатный|2.5,3,2,700,-5
+Высокий|8,-6,0,2000,2
+Юный|7.5,-5,3,2200,1|h180
+Ведущая|3.5,0,4,2500,2|h120
+Радио-диджей|3,6,3,3000,4
+Шёпот|4,-10,2,3500,9|h500;n.12
+Деловой|3,-2,3,1800,0
+Мелодичный|5.5,-3,4,1200,1
+Тёплый|3.5,4,1,500,-4
+Хрустальный|6.5,-9,-2,3200,8
+Грудной|2,6,3,450,-3
+Энергичный|6,-3,5,2900,3
+Спокойный|4,0,-3,2500,-6
+Мультяшный|10,-6,6,1900,2
+Сонный|3,2,-4,1800,-9|l5000
+Озорной|8.5,-4,5,1400,0
+Певица|5,-2,2,3000,3|e.18;t.12
+Мудрая|1.5,2,4,600,-7
+Спортсменка|4.5,-5,6,2100,4
+Сказочница|5,1,0,1000,-3|e.1;t.07`,
+`Глубокий бас|-4.5,9,-2,900,-3
+Диктор / Подкаст|-2.5,6,4,700,-2|h70
+Гигант / Титан|-7,11,-2,1200,-5|h40;e.28
+Подросток|2,-2,1,1800,1
+Баритон|-3,4,2,500,-1
+Тенор|1,-3,3,2200,2
+Брутальный|-4,7,4,1100,-4|d1
+Лёгкий|0,-1,5,1800,0
+Комментатор|0.5,-2,7,2400,4|d.8
+Старый мудрец|-3.5,1,5,800,-9|r.12;f7
+Бархатный|-2,7,-2,1500,-6
+Уверенный|-1.5,3,3,1600,1
+Шериф|-5,5,5,650,-2
+Ковбой|-1,0,6,1100,-4
+Тихоня|1.5,-4,-3,2000,-6|l6000
+Богатырь|-5.5,10,3,350,-3
+Юноша|3,-3,2,2600,2
+Профессор|-2,0,4,1300,-3
+Ночной эфир|-3,8,1,2800,2|h50
+Рокер|-1,3,5,2600,3|d2.5
+Дед|-1,-4,6,1000,-7|r.18;f6
+Крунер|-2.5,5,2,900,0|e.15;t.11
+Командир|-3.5,2,7,1900,0|d1.2
+Добряк|-1.5,5,-1,600,-5
+Злодей|-6,6,2,500,-4|e.12;t.06`,
+`Студия А|0,2,2,3000,3
+Студия Б тёплая|0,5,1,400,-3
+Концертный зал|0,0,0,1000,1|e.35;t.19;b.45
+Тёплый винил|0,4,2,800,-6|l7000;n.08;d.7
+Телефон|0,0,5,1700,0|h350;l3400
+Старое радио|0,0,7,1200,-3|h500;l2600;d2;n.2
+Мегафон|0,-6,10,1800,3|h600;l4000;d4
+Под водой|-1,6,0,500,-12|l700;r.3;f5
+Эхо гор|0,0,1,1500,0|e.5;t.45;b.45
+Тоннель|0,3,3,600,-3|e.45;t.09;b.6
+Собор|0,2,-1,900,-2|e.45;t.28;b.6
+Ванная|0,1,4,800,2|e.4;t.035;b.55
+Стадион|0,0,3,2000,2|e.4;t.31;b.3
+Пещера|-1,5,0,400,-6|e.5;t.22;b.55
+Маленькая комната|0,0,2,1000,0|e.2;t.025
+Подкаст-будка|-0.5,4,3,2000,1|h90
+Радиоэфир FM|0,5,4,3500,4|d.9
+Кинотрейлер|-3,9,2,2500,3|e.2;t.14
+Аэропорт|0,-3,5,1500,-2|h300;l5000;e.35;t.16
+Домофон|0,0,8,1400,0|h700;l2500;d3
+Рация / Спецназ|0,0,4,1600,0|h400;l2800;d5;n.25
+За стеной|0,4,-4,1000,-12|l900
+Кассета|0.3,2,1,1200,-5|l8000;n.1;r.05;f4
+Граммофон|0.5,-8,6,1500,-8|h450;l3200;n.3
+Яркий микрофон|0,-2,1,4000,8`,
+`Аноним|-5.5,4,3,800,-6|l3200;d1.5;r.2;f30
+Киборг|-2,2,4,1500,1|r.6;f90;e.15;t.02
+Робот V1|-1,0,4,1800,2|r.85;f55;e.3;t.085
+Робот V2|1,0,5,2200,3|r1;f140
+Титан|-9,12,-2,800,-6|h40;e.3;t.22
+Гелий / Бурундук|11,-8,1,3000,2|h220
+Космонавт|0,-2,6,2000,0|h300;l3000;n.15;e.3;t.3
+ИИ-ассистент|2,-2,3,2800,4|r.15;f200;e.12;t.012
+Призрак|3,-6,0,1500,3|r.35;f4;e.55;t.25;b.55
+Кристалл|12,-10,2,4000,8|h600;e.4;t.1;b.45
+Дроид|7,-4,8,1600,0|r.7;f320
+Мутант|-8,6,6,500,-2|d3;r.4;f22
+Инопланетянин|6,0,4,1300,2|r.6;f11;e.2;t.05
+Демон|-12,10,3,600,-4|d2;e.25;t.08
+Гном|4,4,6,900,-4
+Великан|-10,10,0,300,-8|e.2;t.35
+Комар|12,-12,6,3500,6|h900
+Зомби|-7,3,7,700,-8|d2.5;r.5;f9
+Фея|10,-9,-2,3000,6|e.35;t.15
+Металл|0,0,6,2500,4|e.5;t.008;b.75
+Глитч|2,0,3,1500,0|r.9;f18;d2
+Вертолёт|0,2,0,1000,0|r.95;f12
+Монстр из бочки|-6,5,8,300,-7|e.5;t.015;b.7
+Мышонок|9.5,-10,0,2500,4|h500;l9000`];
+const CODE={h:'hp',l:'lp',d:'drive',r:'ring',f:'freq',e:'echo',t:'time',b:'fb',n:'noise'};
+const P=RAW.flatMap((block,c)=>block.split('\n').map(line=>{
+ const [name,nums,fx='']=line.split('|'),[pt,bs,md,hz,tr]=nums.split(',').map(Number);
+ const e=Object.fromEntries(fx.split(';').filter(Boolean).map(s=>[CODE[s[0]],+s.slice(1)]));
+ return [['','Женский: ','Мужской: ','',''][c]+name,pt?`${pt>0?'+':''}${pt} пт`:'без сдвига',pt,bs,md,hz,tr,Math.round(tr/2),e,c];
+}));
+function makeFx(){
+ const f=type=>new BiquadFilterNode(ctx,{type,Q:.7});
+ const g=v=>new GainNode(ctx,{gain:v});
+ const x=n.fx={h1:f('highpass'),h2:f('highpass'),l1:f('lowpass'),l2:f('lowpass'),ws:ctx.createWaveShaper(),dry:g(1),ring:g(0),depth:g(0),osc:ctx.createOscillator(),bus:g(1),delay:ctx.createDelay(1),fb:g(.3),wet:g(0),noise:g(0)};
+ [n.high,x.h1,x.h2,x.l1,x.l2,x.ws,x.dry,x.bus,n.comp,n.gain,n.lag=new DelayNode(ctx,{maxDelayTime:1.5,delayTime:lag}),ctx.destination].reduce((a,b)=>(a.connect(b),b));
+ x.ws.connect(x.ring).connect(x.bus);x.osc.connect(x.depth).connect(x.ring.gain);x.osc.start();
+ x.bus.connect(x.delay).connect(x.wet).connect(n.comp);x.delay.connect(x.fb).connect(x.delay);
+ const buf=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate),d=buf.getChannelData(0);
+ let burst=0;for(let i=0;i<d.length;i++){if(Math.random()<.0001)burst=1;burst*=.995;d[i]=(Math.random()*2-1)*(.02+burst*.4)}
+ const src=new AudioBufferSourceNode(ctx,{buffer:buf,loop:true});src.connect(x.noise).connect(x.l1);src.start();
+}
+let curveK=-1;
+function setFx(p){
+ const e={hp:85,lp:20000,drive:0,ring:0,freq:50,echo:0,time:.18,noise:0,...p[8]},x=n.fx;
+ const set=(a,v)=>a.setTargetAtTime(v,ctx.currentTime,.03),top=Math.min(e.lp,ctx.sampleRate*.45);
+ set(n.hp.frequency,e.hp);set(x.h1.frequency,e.hp);set(x.h2.frequency,e.hp);set(x.l1.frequency,top);set(x.l2.frequency,top);
+ set(x.dry.gain,1-e.ring);set(x.depth.gain,e.ring*1.4);set(x.osc.frequency,e.freq);
+ set(x.wet.gain,e.echo);set(x.fb.gain,e.echo?e.fb||.3:0);set(x.delay.delayTime,e.time);set(x.noise.gain,e.noise);
+ const k=e.drive;
+ if(x.k!==k){x.k=k;x.ws.curve=k?Float32Array.from({length:1024},(_,i)=>Math.tanh(k*(i/511.5-1))/Math.tanh(k)*.8):null}
+}
+let cur=0,ctx,stream,n,busy=false,freq,wave;
+
+const WORKLET=`registerProcessor('pitch',class extends AudioWorkletProcessor{
+static get parameterDescriptors(){return[{name:'st',defaultValue:0,automationRate:'k-rate'}]}
+constructor(){super();this.b=new Float32Array(16384);this.w=0;this.p=0;this.W=Math.round(sampleRate*.04)}
+read(d){const i=(this.w-d+16384)%16384,a=i|0,f=i-a;return this.b[a]*(1-f)+this.b[(a+1)&16383]*f}
+process(I,O,P){const x=I[0][0],o=O[0],s=P.st[0],r=Math.pow(2,s/12),W=this.W;
+for(let k=0;k<o[0].length;k++){this.b[this.w]=x?x[k]:0;let y;
+if(Math.abs(s)<.01)y=this.read(2);
+else{this.p=(this.p+(1-r)/W+1)%1;const q=(this.p+.5)%1,g=Math.sin(Math.PI*this.p)**2;
+y=g*this.read(this.p*W+2)+(1-g)*this.read(q*W+2)}
+for(const c of o)c[k]=y;this.w=(this.w+1)&16383}return true}})`;
+
+function apply(){
+ const st=+$('pitch').value,p=P[cur],t=+$('tone').value-p[7];
+ $('pv').textContent=(st>0?'+':'')+st;
+ if(!n)return;
+ const set=(a,v)=>a.setTargetAtTime(v,ctx.currentTime,.03);
+ set(n.shift.parameters.get('st'),st);
+ set(n.low.gain,p[3]-t*.6);set(n.mid.gain,p[4]);set(n.mid.frequency,p[5]);set(n.high.gain,p[6]+t);
+ set(n.gain.gain,$('vol').value/100);setFx(p);
+ latency();
+}
+function latency(){
+ if(!ctx)return;
+ const mic=stream.getAudioTracks()[0].getSettings().latency||0;
+ const ms=(mic+ctx.baseLatency+(ctx.outputLatency||0)+(+$('pitch').value?.02:0))*1000;
+ $('status').textContent=lag?'Повтор через 1 секунду. Лучше в наушниках':`Задержка ≈ ${Math.round(ms)||'—'} мс`;
+}
+function stop(){
+ hearStop();
+ stream?.getTracks().forEach(t=>t.stop());ctx?.close();
+ ctx=stream=n=null;
+ $('go').textContent='ВКЛЮЧИТЬ ЭФИР';$('status').textContent='Эфир остановлен';
+}
+async function start(){
+ if(!navigator.mediaDevices||!window.AudioWorkletNode)throw Error('Откройте файл в свежем Chrome, Edge или Safari по HTTPS или localhost');
+ ctx=new AudioContext({latencyHint:'interactive'});ctx.resume();
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,latency:0,channelCount:1,...($('mic').value&&{deviceId:{exact:$('mic').value}})}});
+ try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})))}
+ catch{await ctx.audioWorklet.addModule('data:text/javascript,'+encodeURIComponent(WORKLET))}
+ const f=(type,hz,q=.7)=>new BiquadFilterNode(ctx,{type,frequency:hz,Q:q});
+ n={src:ctx.createMediaStreamSource(stream),hp:f('highpass',85),
+  shift:new AudioWorkletNode(ctx,'pitch',{outputChannelCount:[2]}),
+  low:f('lowshelf',220),mid:f('peaking',1000,1),high:f('highshelf',4000),
+  comp:new DynamicsCompressorNode(ctx,{threshold:-22,knee:12,ratio:4,attack:.004,release:.18}),
+  gain:ctx.createGain(),an:new AnalyserNode(ctx,{fftSize:1024,smoothingTimeConstant:.7})};
+ [n.src,n.hp,n.shift,n.low,n.mid,n.high].reduce((a,b)=>(a.connect(b),b));
+ makeFx();
+ n.src.connect(n.an);
+ freq=new Uint8Array(n.an.frequencyBinCount);wave=new Float32Array(1024);
+ await devices();await route();apply();
+ $('go').innerHTML='В ЭФИРЕ<span class="eq"><b></b><b></b><b></b><b></b><b></b></span>';
+ setTimeout(latency,500);
+ hearStart();
+}
+async function devices(){
+ const all=await navigator.mediaDevices.enumerateDevices(),sink=!!window.AudioContext?.prototype.setSinkId;
+ for(const [id,kind] of [['mic','audioinput'],['out','audiooutput']]){
+  const s=$(id),old=s.value,list=all.filter(d=>d.kind===kind&&d.deviceId&&d.deviceId!=='default');
+  s.length=1;list.forEach((d,i)=>s.add(new Option(d.label||'Устройство '+(i+1),d.deviceId)));
+  s.value=list.some(d=>d.deviceId===old)?old:'';
+ }
+ if(!sink){$('out').disabled=true;$('out').options[0].text='Выбирается в настройках системы'}
+}
+async function route(){
+ if(!ctx?.setSinkId)return;
+ try{await ctx.setSinkId($('out').value)}catch{$('out').value='';await ctx.setSinkId('').catch(()=>{})}
+}
+$('go').onclick=async()=>{
+ if(busy)return;
+ if(ctx)return stop();
+ busy=true;$('status').textContent='Разрешите доступ к микрофону';
+ try{await start()}catch(e){stop();$('status').textContent=micText(e)}
+ busy=false;
+};
+let tween=0;
+function glide(pitch,tone){
+ cancelAnimationFrame(tween);
+ const a=+$('pitch').value,b=+$('tone').value,t0=performance.now();
+ const step=now=>{const k=Math.min(1,Math.max(0,(now-t0)/450)),e=1-(1-k)**3;
+  $('pitch').value=a+(pitch-a)*e;$('tone').value=b+(tone-b)*e;apply();if(k<1)tween=requestAnimationFrame(step)};
+ apply();tween=requestAnimationFrame(step);
+}
+function pick(i,msg){
+ cur=i;pickMsg=msg||'Выбран голос: '+P[i][0];pickUntil=performance.now()+(msg?3500:2200);
+ $('vname').textContent=P[i][0];[...$('grid').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===i));
+ glide(P[i][2],P[i][7]);capsule();
+}
+const fold=on=>{$('cat').classList.toggle('open',on);$('plate').setAttribute('aria-expanded',on)};
+$('plate').onclick=()=>fold(!$('cat').classList.contains('open'));
+P.forEach((p,i)=>{
+ const b=document.createElement('button');
+ b.innerHTML=`№${i+1}. ${p[0]}<small>${p[1]}</small>`;b.setAttribute('aria-pressed',i===0);
+ b.onclick=()=>{pick(i);fold(false)};$('grid').append(b);
+});
+$('grid').insertAdjacentHTML('beforeend','<div id="cap"></div>');
+let catNow=-1;
+function filter(){
+ const q=$('q').value.trim().toLowerCase().replace(/ё/g,'е');
+ P.forEach((p,i)=>$('grid').children[i].hidden=!((catNow<0||p[9]===catNow)&&p[0].toLowerCase().replace(/ё/g,'е').includes(q)));
+ capsule();
+}
+['Все 100','Женские','Мужские','Студия / Диктор','Эффекты / Персонажи'].forEach((t,i)=>{
+ const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',i===0);
+ b.onclick=()=>{catNow=i?i:-1;[...$('cats').children].forEach(c=>c.setAttribute('aria-pressed',c===b));filter()};$('cats').append(b);
+});
+$('q').oninput=filter;
+let rec=null,pickMsg='',warnUntil=0;
+const pickOne=(()=>{const n=new Map;return a=>{const i=n.get(a[0])||0;n.set(a[0],i+1);return a[i%a.length]}})();
+// [слова (начало слова; пробел в конце = слово целиком), ответы, тема]
+const TALK=[
+['спокойной ночи|я спать|иду спать',['Спокойной ночи! Отлично сегодня потестили звук, до встречи!','Сладких снов! Голоса никуда не денутся']],
+['пока |до свидания|увидимся|мне пора',['До встречи! Не забудь остановить эфир','Пока! Заходи ещё поиграть с голосами']],
+['добрый вечер|доброе утро|добрый день',['И тебе доброго! Как настроение и что будем тестить?'],'mood'],
+['привет|здаров|здоров|здравств|ку |хай |салют|йо ',['Привет! Как дела? Как тебе твой голос?','Здорово! Что будем тестить: робота, диктора или демона?'],'mood'],
+['как дела|как ты |как жизнь|что делаешь|что нового',['Отлично, слушаю тебя и кручу звук. А у тебя как?','Нового у меня только твоя фраза. Рассказывай, что у тебя?'],'mood'],
+['как тебя зовут|твое имя|кто ты ',['Я Вокс, дружелюбный студийный помощник. Живу прямо над шариком','Зови меня Вокс. Отвечаю за настроение и голоса']],
+['что ты умеешь|что умеешь|помощь|помоги',['Скажи «включи робота», «сделай выше», «тёмная тема», «расскажи шутку» или просто болтай']],
+['сколько голосов',['Ровно 100! Можно сказать «случайный голос» и довериться судьбе']],
+['как это работает|как работает',['Микрофон, смена голоса, пауза в секунду и повтор. Всё просто!']],
+['ты крут|ты класс|имба|молодец|ты умн|спасибо',['Спасибо! Стараюсь на все 100%. Попробуй ещё какой-нибудь голос из списка!','Ой, приятно! Ты тоже отлично звучишь'] ],
+['не очень|так себе|плохо|грустн|печаль|обидн',['Эх, сочувствую. Хочешь, расскажи, что случилось? Или скажи «смешной голос»','Бывает. Я рядом, поболтаем?'],'sad'],
+['устал|замучил|нет сил',['Отдохни чуток. А пока могу рассказать шутку, только попроси','Понимаю. Давай что-нибудь лёгкое: включить смешной голос?'],'sad'],
+['скучно|нечем заняться',['Спасаем от скуки! Произнеси скороговорку голосом робота','Игра: скажи фразу диктором, а потом демоном. Где смешнее?']],
+['нормальн|хорошо|отлично|супер|круто|прекрасно|классно',['Рад это слышать! Что интересного сегодня было?','Здорово! Закрепим новым голосом?'],'day'],
+['роблокс|roblox|майнкрафт|minecraft|пабг|pubg|кс |cs |контр|гта|gta|дота|валорант|игр',['Игры это дело! Какая у тебя любимая и почему?','О, геймер! Побеждаешь или пока тренируешься?'],'game'],
+['пою|песн|музык|рэп|бит |трек|петь',['Микрофон готов! Спой строчку, а потом включи «Концертный зал»','Музыка это сила. Кого сейчас слушаешь?'],'music'],
+['школ|уроки|урок |учеб|экзамен|домашк|контрольн',['Учёба, понимаю. Какой предмет сегодня самый сложный?','Держись! Можно повторить параграф вслух и услышать себя'],'school'],
+['погод|дожд|снег|холодно|жарко|солнц',['Окна у меня нет, погоду не вижу. Расскажи, что там у тебя?','Погоду лучше глянуть в прогнозе, а я отвечаю за звуковой климат']],
+['шутк|анекдот|пошути|рассмеши',['Почему микрофон не спорит? Он всех внимательно слушает','Робот пришёл в кафе и заказал байт перекусить','Что сказал ноль восьмёрке? Классный пояс!','Почему компьютеру холодно? Забыл закрыть окна'],'joke'],
+['еще |давай еще',['Ещё так ещё! Почему эхо никогда не начинает разговор? Ждёт, что скажут другие'],'joke']];
+const NEXT={
+game:['Звучит азартно! А играешь один или с друзьями?','Интересно! Какой момент в игре запомнился больше всего?'],
+music:['Отличный выбор! А сам на чём-нибудь играешь?','Напой пару нот, послушаем, как это звучит'],
+school:['Понимаю. А какой предмет нравится больше всего?','Справишься! Что после учёбы будешь делать?'],
+day:['Вот это да! И что было дальше?','Интересно! А что понравилось больше всего?'],
+sad:['Спасибо, что поделился. Что могло бы сейчас поднять настроение?','Понимаю тебя. С близкими об этом тоже стоит поговорить'],
+mood:['Понял! А чем сегодня занимался?'],joke:['Теперь твоя очередь шутить!']};
+let topic='',lastText='',lastAt=0,later=0;
+function reply(text,wait){
+ clearTimeout(later);const now=performance.now();
+ if(wait&&now<warnUntil){later=setTimeout(()=>reply(text),warnUntil-now);return}
+ pickUntil=0;say(text);nextSay=now+4000;heard=now+6000;
+}
+function answer(raw){
+ const clean=raw.toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9]+/g,' ').trim(),now=performance.now();
+ if(!clean||(clean===lastText&&now-lastAt<4000))return;
+ lastText=clean;lastAt=now;clearTimeout(later);
+ const t=' '+clean+' ',has=r=>new RegExp(' (?:'+r+')').test(t);
+ const set=i=>{pick(i,`Сделано! «${P[i][0]}». Послушай, как теперь звучит`);nextSay=now+3500};
+ const find=s=>P.findIndex(p=>p[0].includes(s));
+ const cmd=has('включи|сделай|поставь|выбери|переключи|верни|давай|смени');
+ if(cmd&&has('темн|светл')&&!has('голос')){const i=has('темн')?1:0;document.querySelectorAll('#theme button')[i].click();return reply('Готово, переключил тему!')}
+ if((cmd||has('голос|тон '))&&has('выше|ниже')){
+  const old=+$('pitch').value,v=Math.max(-12,Math.min(12,old+(has('выше')?2:-2)));cancelAnimationFrame(tween);$('pitch').value=v;apply();
+  return reply(v===old?'Это уже предел, дальше некуда!':`Готово! Тон теперь ${v>0?'+':''}${v} полутонов`);
+ }
+ if(cmd||has('случайный')){
+  if(has('случайн|любой|рандом'))return set(1+Math.floor(Math.random()*99));
+  if(has('мой голос|оригинал|обычный|настоящий'))return set(0);
+  if(has('женск|девуш'))return set(1);
+  if(has('мужск'))return set(26);
+  if(has('страшн|жутк'))return set(find('Демон'));
+  if(has('смешн|веселый'))return set(find('Гелий'));
+  const i=P.findIndex((p,j)=>{const w=p[0].split(': ').pop().toLowerCase().replace(/ё/g,'е').split(/[^a-zа-я0-9]+/)[0];return j&&w.length>2&&has(w.slice(0,Math.max(4,w.length-2)))});
+  if(i>0)return set(i);
+  if(has('голос'))return reply('Такой голос не нашёл. Открой список и поищи по названию');
+ }
+ if(has('который час|сколько времени|время '))return reply('Сейчас '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'. Самое время потестить голос!',true);
+ const rule=TALK.find(r=>has(r[0]));
+ if(rule){topic=rule[2]||'';return reply(pickOne(rule[1]),true)}
+ const q=raw.trim().replace(/[.!?…]+$/,''),quote='«'+(q.length>60?q.slice(0,57)+'…':q)+'»';
+ let text;
+ if(has('почему|зачем|как |что |где |когда |сколько'))text=`${quote}? Хороший вопрос! Точного ответа у меня нет. А ты как думаешь?`;
+ else if(has('не |нет '))text=`${quote}, понял тебя. Расскажи, что именно не так или как было бы лучше?`;
+ else if(topic)text=`${quote}. ${pickOne(NEXT[topic])}`;
+ else text=pickOne([`О, ${quote}! Расскажи подробнее?`,`${quote}, записал бы в цитаты, но я ничего не записываю А что было потом?`,`Услышал: ${quote}. Как это прозвучит голосом диктора?`]);
+ reply(text,true);
+}
+function hearStop(){clearTimeout(later);const r=rec;rec=null;r?.abort()}
+function hearStart(){
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R||!$('asr').checked||rec)return;
+ const r=rec=new R();r.lang='ru-RU';r.continuous=true;r.interimResults=true;
+ let done=new Set,timers={};
+ r.onstart=()=>{done=new Set;Object.values(timers).forEach(clearTimeout)};
+ r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){
+  const res=e.results[i],text=res[0].transcript;clearTimeout(timers[i]);
+  const go=()=>{if(rec===r&&!done.has(i)){done.add(i);answer(text)}};
+  if(res.isFinal)go();else timers[i]=setTimeout(go,1100);
+ }};
+ r.onerror=e=>{if(['not-allowed','service-not-allowed','network','audio-capture','language-not-supported'].includes(e.error))rec=null};
+ r.onend=()=>{if(rec===r)setTimeout(()=>{if(rec===r)try{r.start()}catch{rec=null}},300)};
+ try{r.start()}catch{rec=null}
+}
+$('asr').onchange=()=>{$('asr').checked?ctx&&hearStart():hearStop()};
+['pitch','tone','vol'].forEach(id=>$(id).oninput=()=>{if(id!=='vol')cancelAnimationFrame(tween);apply()});
+$('out').onchange=route;
+navigator.mediaDevices?.addEventListener('devicechange',()=>devices().then(route));
+if(!window.isSecureContext)$('status').textContent=micText();
+let dark=false;
+document.querySelectorAll('#theme button').forEach((b,i,all)=>b.onclick=()=>{dark=i===1;document.documentElement.dataset.theme=dark?'dark':'';$('theme').classList.toggle('dark',dark);all.forEach((x,j)=>x.setAttribute('aria-pressed',i===j))});
+
+// пороги зависят от микрофона: при необходимости подстройте
+const LOUD_RMS=.22,LOUD_PEAK=.95,QUIET_RMS=.035,FLOOR=.008;
+const PHRASES={
+loud:['Ого, вот это мощь! Чуть потише, а то динамики не выдержат','Слышно на весь район! Давай немного потише, чтобы звук не хрипел','Отличный вокал, но лучше чуть потише: береги уши при повторе!','Ой-ой, перегруз! Попробуй говорить немного спокойнее'],
+quiet:['Очень тихо... Поднеси микрофон поближе или скажи чуть громче','Еле уловил сигнал: попробуй сказать поувереннее!'],
+ok:['Отлично слышно! Слушай свой повтор через 1 секунду','Идеальная громкость! Звучит чисто и чётко','Супер! Попробуй теперь переключить голос ниже','Голос обработан: {v}']};
+const turns={loud:0,quiet:0,ok:0};
+let began=0,sum=0,frames=0,peak=0,lastVoice=0;
+let lag=1,shown='Проверьте свой голос',pickUntil=0,heard=0,nextSay=0,turn=0;
+function say(t){
+ if(t===shown)return;shown=t;
+ for(const old of $('ai').children)old.animate([{opacity:1},{opacity:0,filter:'blur(8px)',translate:'0 -16px'}],{duration:300,fill:'forwards'}).onfinish=()=>old.remove();
+ const s=document.createElement('span');s.textContent=t;$('ai').append(s);
+ s.animate([{opacity:0,filter:'blur(6px)',translate:'0 22px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:600,easing:'cubic-bezier(.34,1.56,.64,1)',fill:'backwards'});
+}
+function assistant(now){
+ if(now<pickUntil){frames=0;return say(pickMsg)}
+ if(!n){frames=0;return say('Проверьте свой голос')}
+ let s=0,pk=0;for(const x of wave){s+=x*x;pk=Math.max(pk,Math.abs(x))}
+ const rms=Math.sqrt(s/wave.length);
+ if(now<nextSay){frames=0;return}
+ if(rms>FLOOR){
+  if(!frames){began=now;sum=peak=0}
+  frames++;sum+=rms;peak=Math.max(peak,pk);lastVoice=now;
+ }
+ // оцениваем фразу после 0,6 с речи или в паузе после короткого слова
+ if(frames>5&&(now-began>600||now-lastVoice>300)){
+  const avg=sum/frames,k=peak>=LOUD_PEAK||avg>LOUD_RMS?'loud':avg<QUIET_RMS?'quiet':'ok';
+  let t=PHRASES[k][turns[k]++%PHRASES[k].length].replace('{v}',P[cur][0]);
+  if(!lag)t=t.replace('Слушай свой повтор через 1 секунду','Ты в прямом эфире').replace('при повторе','в наушниках');
+  if(k!=='ok'){warnUntil=now+2000}
+  if(k!=='ok'||!rec){say(t);nextSay=now+2800;heard=now+3200}
+  frames=0;
+ }else{
+  if(now-lastVoice>300)frames=0;
+  if(!frames&&now>heard)say('Слушаю... Скажите любую фразу');
+ }
+}
+document.querySelectorAll('#mode button').forEach((b,i,all)=>b.onclick=()=>{
+ lag=i?0:1;$('mode').classList.toggle('dark',i===1);all.forEach((x,j)=>x.setAttribute('aria-pressed',i===j));
+ if(n){n.lag.delayTime.value=lag;latency()}
+});
+function capsule(){const b=$('grid').children[cur],s=$('cap').style;s.opacity=b.hidden?0:1;s.left=b.offsetLeft+'px';s.top=b.offsetTop+'px';s.width=b.offsetWidth+'px';s.height=b.offsetHeight+'px'}
+new ResizeObserver(capsule).observe($('grid'));
+$('mic').onchange=()=>{if(ctx&&!busy){stop();$('go').click()}};
+$('more').onclick=()=>$('more').nextElementSibling.classList.toggle('open');
+$('pitch').addEventListener('input',()=>$('pv').animate([{opacity:.2},{opacity:1}],250));
+const tabs=[...document.querySelectorAll('.tabs button')],secs=document.querySelectorAll('section');
+const tab=i=>{$('pill').style.translate=i*100+'%';secs.forEach((s,j)=>s.hidden=i!==j);secs[i].animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],350)};
+tabs.forEach((t,i)=>t.onclick=()=>tab(i));
+const modal=on=>$('modal').classList.toggle('open',on);
+$('info').onclick=()=>{tab(0);modal(true)};$('policy').onclick=()=>{tab(1);modal(true)};
+$('x').onclick=$('ok').onclick=()=>modal(false);$('modal').onclick=e=>{if(e.target===$('modal'))modal(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')modal(false)});
+[...document.querySelector('main').children].forEach((e,i)=>e.animate([{opacity:0,translate:'0 40px'},{opacity:1,translate:'0 0'}],{duration:700,delay:900+i*70,easing:'cubic-bezier(.34,1.45,.64,1)',fill:'backwards'}));
+
+const items=[...document.querySelectorAll('button:not(.seg button),.card,.seg')].map(el=>({el,v:[0,0,1,0,0],d:[0,0,0,0,0],t:[0,0,1,0,0]}));
+let mx=-999,my=-999,sx=0,sy=0;
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX;my=e.clientY;$('spot').style.opacity=1});
+for(const o of items){const el=o.el,card=el.matches('.card,.grid button');
+ el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  el.style.setProperty('--mx',x*100+'%');el.style.setProperty('--my',y*100+'%');
+  if(e.pointerType==='mouse')o.t=[(x-.5)*8,(y-.5)*8,el.matches('.card')?1.01:1.04,card?(.5-y)*10:0,card?(x-.5)*10:0]});
+ el.addEventListener('pointerdown',e=>{o.t[2]=.96;const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='rip';s.style.left=e.clientX-r.left+'px';s.style.top=e.clientY-r.top+'px';const w=document.createElement('span');w.className='ripw';w.append(s);el.append(w);s.animate([{scale:0,opacity:1},{scale:18,opacity:0}],600).onfinish=()=>w.remove()});
+ el.addEventListener('pointerup',()=>o.t[2]=1);
+ for(const ev of ['pointerleave','pointercancel'])el.addEventListener(ev,()=>o.t=[0,0,1,0,0]);
+}
+function springs(){for(const o of items){let move=false;o.v.forEach((v,i)=>{o.d[i]=(o.d[i]+(o.t[i]-v)*.06)*.82;o.v[i]+=o.d[i];if(Math.abs(o.d[i])>.001)move=true});
+ if(move){const [x,y,s,a,b]=o.v;o.el.style.transform=`perspective(600px) translate(${x}px,${y}px) rotateX(${a}deg) rotateY(${b}deg) scale(${s})`}}}
+
+const cv=$('orb'),g=cv.getContext('2d');
+const puff=document.createElement('canvas');puff.width=puff.height=128;
+{const p=puff.getContext('2d'),r=p.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'#fff');r.addColorStop(.4,'#ffffff80');r.addColorStop(1,'#fff0');p.fillStyle=r;p.fillRect(0,0,128,128)}
+let cvWidth=cv.clientWidth||320;new ResizeObserver(e=>cvWidth=e[0].contentRect.width||cvWidth).observe(cv);
+const bars=[];
+let level=0,phase=0,last=0,acc=0,sc=1,vs=0,rings=[],ringAt=0;
+function draw(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ let v=0;
+ if(n){n.an.getFloatTimeDomainData(wave);n.an.getByteFrequencyData(freq);v=Math.min(1,Math.sqrt(wave.reduce((a,x)=>a+x*x,0)/wave.length)*7)}
+ if(ageOn)v=ageLevel;
+ if(talkOn)v=talkLevel;
+ level+=(v-level)*(v>level?.35:.08);calm+=((talkOn&&muted?.3:talkOn&&talkState==='think'?.2:1)-calm)*.08;phase+=dt*(calm+(talkOn&&talkState==='think'?0:level*5));
+ for(acc+=dt;acc>1/60;acc-=1/60){vs=(vs+(1+level*.16-sc)*.12)*.8;sc+=vs;sx+=(mx-sx)*.09;sy+=(my-sy)*.09;if(!CALM&&!LITE)springs()}
+ assistant(now);
+ $('spot').style.transform=`translate3d(${sx}px,${sy}px,0)`;
+ (bars.length&&bars[0].isConnected?bars:bars.splice(0,bars.length,...document.querySelectorAll('.eq b'))&&bars).forEach((b,i)=>b.style.scale='1 '+Math.max(.2,(freq?.[3+i*7]||0)/255));
+ if(ageOn)eqBars($('orb2'),ageLevel,null,now);
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* возраст по голосу */
+let ageOn=false,ageLevel=0,ageRun=0,ageMic,ageAc,ageRec,ageTimer,ageBusy=false;
+const starMenu=on=>{document.body.classList.toggle('sheet',on);$('smenu').classList.toggle('open',on);$('star').setAttribute('aria-expanded',on)};
+$('star').onclick=()=>starMenu(!$('smenu').classList.contains('open'));
+addEventListener('pointerdown',e=>{if(!e.target.closest('#smenu,#star'))starMenu(false)});
+function ageSay(t){$('atext').textContent=t;$('atext').animate([{opacity:0,filter:'blur(8px)',translate:'0 18px'},{opacity:1,filter:'blur(0)',translate:'0 0'}],{duration:600,easing:'cubic-bezier(.2,1.2,.3,1)'})}
+const NOVOICE='Голос не распознан, попробуйте сказать громче';
+function ageHalt(){$('slot').style.transform='';ageRun++;ageBusy=false;clearTimeout(ageTimer);ageMic?.getTracks().forEach(t=>t.stop());ageAc?.close();ageRec?.abort();ageMic=ageAc=ageRec=null;ageLevel=0}
+// высота голоса: автокорреляция, 70–450 Гц
+function f0(x,sr){
+ const size=1024,min=Math.floor(sr/450),max=Math.min(Math.ceil(sr/70),x.length-size),r=[];let top=0;
+ for(let L=min;L<=max;L++){let a=0,p=0,q=0;for(let i=0;i<size;i+=2){a+=x[i]*x[i+L];p+=x[i]**2;q+=x[i+L]**2}const c=a/(Math.sqrt(p*q)||1);r[L]=c;if(c>top)top=c}
+ if(top<.8)return 0;
+ for(let L=min+1;L<max;L++)if(r[L]>top*.9&&r[L]>=r[L-1]&&r[L]>=r[L+1])return sr/L;
+ return 0;
+}
+async function ageListen(){
+ ageHalt();const id=ageRun;ageBusy=true;$('again').hidden=true;
+ try{
+  const ac=ageAc=new AudioContext();ac.resume();
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,...($('mic').value&&{deviceId:{exact:$('mic').value}})}});
+  if(id!==ageRun){s.getTracks().forEach(t=>t.stop());return}
+  ageMic=s;const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(s).connect(an);
+  const x=new Float32Array(2048),spec=new Uint8Array(an.frequencyBinCount),found=[],bright=[];let word='',began=performance.now(),voiceAt=0,checked=0;
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(R&&$('asr').checked&&!/Android/i.test(navigator.userAgent)){const r=ageRec=new R();r.lang='ru-RU';r.interimResults=true;r.onresult=e=>word=[...e.results].map(a=>a[0].transcript).join(' ').trim();try{r.start()}catch{}}
+  const tick=now=>{
+   if(id!==ageRun)return;
+   an.getFloatTimeDomainData(x);const rms=Math.sqrt(x.reduce((a,v)=>a+v*v,0)/x.length);ageLevel=Math.min(1,rms*7);
+   if(rms>.02&&now-checked>60){checked=now;const f=f0(x,ac.sampleRate);if(f){found.push(f);voiceAt=now;an.getByteFrequencyData(spec);let s=0,w=0;spec.forEach((v,i)=>{s+=v;w+=v*i});if(s)bright.push(w/s*ac.sampleRate/an.fftSize)}}
+   if((voiceAt&&now-voiceAt>1100)||now-began>8000)return ageFinish(found,word,bright);
+   requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ }catch(e){if(id!==ageRun)return;ageHalt();ageSay(micText(e));$('again').hidden=false}
+}
+// возраст: внутри диапазона чем выше голос, тем моложе; яркий тембр −1 год, глухой +1
+function ageGuess(hz,br){
+ const [lo,hi,f0lo,f0hi]=hz>=235?[9,13,235,300]:hz>=190?[14,17,190,234]:hz>=135?[18,32,135,189]:[35,60,70,134];
+ const k=Math.max(0,Math.min(1,(f0hi-hz)/(f0hi-f0lo)));
+ return Math.max(lo,Math.min(hi,Math.round(lo+k*(hi-lo))+(br>1800?-1:br&&br<900?1:0)));
+}
+const years=n=>n%10===1&&n%100!==11?'год':n%10>1&&n%10<5&&(n%100<10||n%100>20)?'года':'лет';
+function ageFinish(found,word,bright){
+ ageHalt();const id=ageRun;
+ if(found.length<6){
+  ageSay(NOVOICE);$('again').hidden=false;
+  $('slot').animate({translate:['0','-16px','14px','-9px','5px','0']},800);return;
+ }
+ ageBusy=true;ageSay('Хм-м, дай подумать…');
+ const pulse=t=>{if(id!==ageRun||!ageBusy)return;ageLevel=.35+.3*Math.sin(t/90);requestAnimationFrame(pulse)};requestAnimationFrame(pulse);
+ ageTimer=setTimeout(()=>{
+  ageBusy=false;ageLevel=0;
+  const sorted=[...found].sort((a,b)=>a-b),cut=Math.floor(sorted.length*.1),core=sorted.slice(cut,sorted.length-cut);
+  const hz=Math.round(core.reduce((a,b)=>a+b,0)/core.length),age=ageGuess(hz,0);
+  ageSay(`По голосу вам примерно ${age} ${years(age)}.\nСредняя высота голоса: ${hz} Гц.${word?`\nРаспознано: «${word.slice(0,60)}»`:''}\nЭто игровая оценка.`);
+  $('again').hidden=false;
+ },1500);
+}
+$('goage').onclick=()=>{
+ game=null;badge('Анализ возраста');
+ lieMode(false);
+ starMenu(false);if(ctx)stop();ageOn=true;document.body.classList.add('aging');$('age').classList.add('open');$('age').scrollTop=0;$('again').hidden=true;
+ ageSay('Привет! Скажи мне любую фразу или слово в микрофон, и я попробую угадать, сколько тебе лет');
+ ageHalt();ageTimer=setTimeout(ageListen,1800);
+};
+$('again').onclick=()=>{
+ if(lie)return lieReset();ageSay('Слушаю… Скажи любую фразу');ageListen()};
+$('slot').onclick=()=>{if(!lie&&!ageBusy)$('again').onclick()};
+function ageClose(){if(!ageOn)return;ageHalt();tintTo=null;document.body.classList.remove('aging');$('age').classList.remove('open');ageTimer=setTimeout(()=>ageOn=false,450)}
+$('aback').onclick=ageClose;addEventListener('keydown',e=>{if(e.key==='Escape'){ageClose();starMenu(false)}});
+
+/* детектор лжи (игровой): дрожание высоты и амплитуды, скачки громкости */
+let lie=false,recording=false,pressAt=0,holding=false,lieData,tint=[255,160,40,140,90,255,0],tintTo=null,wobble=0;
+const TINT={scan:[255,170,40,150,90,255,.7],truth:[110,240,180,0,150,105,.85],lie:[255,135,110,215,30,60,.88]};
+function lieTint(x,S){
+ const to=tintTo?[...TINT[tintTo]]:[...tint.slice(0,6),0];
+ if(tintTo==='scan'){const k=.5+.5*Math.sin(performance.now()/(260-wobble*180));for(let i=0;i<3;i++){const a=to[i],b=to[i+3];to[i]=a+(b-a)*k;to[i+3]=b+(a-b)*k}}
+ tint=tint.map((v,i)=>v+(to[i]-v)*.09);if(tint[6]<.01)return;
+ const g=x.createLinearGradient(0,0,S,S),c=i=>tint.slice(i,i+3).map(Math.round).join(',');
+ g.addColorStop(.2,`rgba(${c(0)},${tint[6]})`);g.addColorStop(.85,`rgba(${c(3)},${tint[6]})`);
+ x.save();x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(0,0,S,S);x.restore();
+}
+let ecgW=0,ecgH=0,ecgColor='';
+function ecg(points){
+ const c=$('ecg'),d=Math.min(devicePixelRatio,LITE?1.25:2),g=c.getContext('2d');
+ if(!points.length||!ecgW){ecgW=Math.round(c.clientWidth*d);ecgH=Math.round(c.clientHeight*d);ecgColor=getComputedStyle(document.body).color;if(c.width!==ecgW||c.height!==ecgH){c.width=ecgW;c.height=ecgH}}
+ const W=ecgW,H=ecgH;g.clearRect(0,0,W,H);g.beginPath();g.moveTo(0,H/2);
+ points.slice(-90).forEach((p,i)=>{const x=i/90*W,amp=Math.min(H*.45,(p.rms*3+p.j*5)*H);g.lineTo(x,H/2);g.lineTo(x+W/360,H/2-amp);g.lineTo(x+W/180,H/2+amp*.6);g.lineTo(x+W/120,H/2)});
+ g.strokeStyle=ecgColor;g.lineWidth=1.5*d;g.lineJoin='round';g.stroke();
+}
+function verdict(html){$('verdict').innerHTML=html||'';$('verdict').classList.toggle('show',!!html)}
+function lieReset(){
+ if(game)return gameReset();$('liego').disabled=false;ageHalt();recording=false;tintTo=null;verdict();ecg([]);$('liego').textContent='ВКЛЮЧИТЬ ЭФИР';$('again').hidden=true;ageSay('Нажмите или удерживайте кнопку и скажите фразу')}
+function lieMode(on){$('liego').disabled=false;lie=on;$('age').classList.toggle('lie',on);$('again').textContent=on?'Сброс':'Попробовать снова';ageHalt();recording=false;tintTo=null;verdict();$('liego').textContent='ВКЛЮЧИТЬ ЭФИР'}
+$('golie').onclick=()=>{game=null;badge('Детектор лжи');starMenu(false);if(ctx)stop();ageOn=true;document.body.classList.add('aging');$('age').classList.add('open');$('age').scrollTop=0;lieMode(true);lieReset()};
+async function lieStart(){
+ if(game)return gameStart();
+ lieReset();const id=ageRun;recording=true;$('liego').textContent='ОСТАНОВИТЬ';ageSay('Включаю микрофон…');ecgW=0;
+ try{
+  const ac=ageAc=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,...($('mic').value&&{deviceId:{exact:$('mic').value}})}});
+  if(id!==ageRun){s.getTracks().forEach(t=>t.stop());return}
+  ageMic=s;const an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(s).connect(an);
+  const x=new Float32Array(2048),began=performance.now();let last=0,prev=null;lieData=[];tintTo='scan';ageSay('Сканирую голос… говорите');
+  const tick=now=>{
+   if(id!==ageRun)return;
+   if(now-last>30){last=now;an.getFloatTimeDomainData(x);
+    const rms=Math.sqrt(x.reduce((a,v)=>a+v*v,0)/x.length);let f=rms>.02?f0(x,ac.sampleRate):0;if(f<85||f>300)f=0;
+    let j=0,sh=0;if(f&&prev){j=Math.abs(f-prev.f)/prev.f;if(j>.2)j=0;sh=Math.abs(rms-prev.rms)/prev.rms}
+    prev=f?{f,rms}:null;lieData.push({f,rms,j,sh});ageLevel=Math.min(1,rms*7);wobble=Math.min(1,wobble*.8+j*5);ecg(lieData)}
+   if(now-began>7000)return lieFinish();
+   requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ }catch(e){if(id!==ageRun)return;lieReset();ageSay(micText(e))}
+}
+function lieFinish(){
+ if(game)return gameEnd();
+ if(!recording)return;recording=false;const data=lieData||[];ageHalt();const id=ageRun;
+ $('liego').textContent='ВКЛЮЧИТЬ ЭФИР';
+ const voiced=data.filter(p=>p.f);
+ if(voiced.length<15){tintTo=null;lieData=[];return ageSay(NOVOICE)}
+ ageSay('Обрабатываю…');$('liego').disabled=true;
+ const pulseIt=t=>{if(id!==ageRun||tintTo!=='scan')return;ageLevel=.3+.25*Math.sin(t/100);requestAnimationFrame(pulseIt)};requestAnimationFrame(pulseIt);
+ ageTimer=setTimeout(()=>{
+  $('liego').disabled=false;ageLevel=0;if(id!==ageRun)return;
+  const avg=k=>voiced.reduce((a,p)=>a+p[k],0)/voiced.length,c=v=>Math.max(0,Math.min(1,v));
+  const jit=c((avg('j')-.015)/.05),shim=c((avg('sh')-.12)/.25),spike=c(voiced.filter(p=>p.rms>avg('rms')*1.8).length/voiced.length/.12);
+  const score=Math.max(5,Math.min(95,Math.round(100*(.6*jit+.2*shim+.2*spike)))),isLie=score>=50;
+  tintTo=isLie?'lie':'truth';ageSay('Готово');$('again').hidden=false;
+  const why=!isLie?'Ровный тембр, без сильных скачков':jit>=spike?'Зафиксировано дрожание голоса и скачки тона':'Зафиксированы резкие скачки громкости';
+  verdict(`<b>${isLie?`ОБНАРУЖЕНА ЛОЖЬ (вероятность: ${score}%)`:`ПРАВДА (уверенность: ${100-score}%)`}</b><small>${why}. Это игра, а не проверка правды</small>`);
+  if(isLie){$('slot').animate({translate:['0','-9px','8px','-6px','4px','-2px','0']},650);navigator.vibrate?.(60)}
+ },1500);
+}
+$('liego').onpointerdown=e=>{e.preventDefault();if(recording){holding=false;return lieFinish()}holding=true;pressAt=performance.now();lieStart()};
+const release=()=>{if(holding&&recording&&performance.now()-pressAt>600)lieFinish();holding=false};
+addEventListener('pointerup',release);addEventListener('pointercancel',()=>holding=false);
+$('liego').onclick=e=>{if(e.detail===0)recording?lieFinish():lieStart()};
+$('liego').oncontextmenu=e=>e.preventDefault();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&recording)lieReset()});
+
+/* восемь режимов на общем обработчике микрофона */
+let game=null,G=null,best=0;
+const clamp=(v,a=0,b=100)=>Math.max(a,Math.min(b,v));
+const mean=a=>a.reduce((s,v)=>s+v,0)/(a.length||1),dev=a=>Math.sqrt(mean(a.map(v=>(v-mean(a))**2)));
+const flash=(a,b,al=.8)=>{TINT.game=[...a,...b,al];tintTo='game'};
+function onset(s,p,gap){
+ s.env=(s.env||0)*.4+p.rms*.6;s.low=Math.min(s.low??1,s.env);
+ if(s.env>.035&&s.env>s.low*1.5&&p.t-(s.hit??-999)>gap){s.hit=p.t;s.low=s.env;s.hits.push(p.t);$('slot').animate({scale:['1','1.09','1']},220)}
+ if(s.env>(s.top||0))s.top=s.env;if(s.env<s.top*.65){s.low=Math.min(s.low,s.env);s.top=s.env}
+}
+const GAMES=[
+{name:'Чистота речи',sub:'Паузы и «э-э-э» за 15 с',hint:'Расскажите что-нибудь 15 секунд',dur:15,pitch:1,
+ frame(s,p){const on=p.rms>p.gate;
+  if(on){if(s.quiet>1.2&&s.said)s.pauses++;s.quiet=0;s.said++}else s.quiet+=p.dt;
+  if(p.f&&s.pf&&Math.abs(p.f-s.pf)/s.pf<.03)s.flat+=p.dt;else{s.flat=0;s.marked=false}s.pf=p.f;
+  if(s.flat>.7&&!s.marked){s.marked=true;s.fill++;flash([255,200,60],[255,140,0]);s.until=p.t+600}if(p.t>s.until)tintTo=null},
+ end:s=>s.said<30?null:[`Чистота речи: ${clamp(100-s.pauses*10-s.fill*8)}%`,`Длинных пауз: ${s.pauses}, запинок: ${s.fill}`]},
+{name:'Скорочтение',sub:'Слов в минуту за 10 с',hint:'Читайте или говорите быстро 10 секунд',dur:10,
+ frame(s,p){onset(s,p,130)},
+ end:s=>{if(s.hits.length<4)return null;const w=Math.round(s.hits.length/2.5*6);best=Math.max(best,w);return [`Примерно ${w} слов/мин`,`Слогов: ${s.hits.length}. Рекорд сессии: ${best}`]}},
+{name:'Тест на дыхание',sub:'Тяните звук на выдохе',hint:'Тяните «а-а-а» на одном выдохе',dur:60,
+ frame(s,p){if(p.rms>p.gate){s.from??=p.t;s.to=p.t}
+  if(s.from!=null){const sec=(s.to-s.from)/1000;$('atext').textContent=sec.toFixed(1)+' с';$('slot').style.transform=`scale(${1+Math.min(sec,20)/60})`;if(p.t-s.to>300)gameEnd()}},
+ end:s=>s.from==null||s.to-s.from<500?null:[`Выдох: ${((s.to-s.from)/1000).toFixed(1)} с`,(s.to-s.from)>15000?'Отличный запас воздуха!':'Неплохо. Попробуйте ещё раз спокойно']},
+{name:'Шумомер',sub:'Условные децибелы',hint:'Пошумите или скажите что-нибудь',dur:8,
+ frame(s,p){const db=clamp(20*Math.log10(p.rms+1e-6)+105,30,110),k=(db-30)/80;s.peak=Math.max(s.peak||30,db);$('atext').textContent=Math.round(db)+' дБ';
+  flash([120+135*k,200-160*k,255-210*k],[60+160*k,140-120*k,230-200*k]);$('slot').style.transform=`scale(${.9+k*.22})`},
+ end:s=>[`Пик: ${Math.round(s.peak)} дБ`,(s.peak<50?'Тихо, как шёпот':s.peak<70?'Обычный разговор':s.peak<90?'Громко, как крик':'Очень громко, в духе самолёта')+'. Значения приблизительные']},
+{name:'Снайпер нот',sub:'Удержите ровный тон',hint:'Тяните одну ноту 5 секунд',dur:12,pitch:1,
+ frame(s,p){if(p.f){s.from??=p.t;s.fs.push(p.f)}if(s.from!=null&&p.t-s.from>5000)gameEnd()},
+ end:s=>{if(s.fs.length<60)return null;const start=[...s.fs.slice(0,8)].sort((a,b)=>a-b)[4],cents=s.fs.map(f=>clamp(1200*Math.log2(f/start),-300,300));
+  const drift=Math.sqrt(mean(cents.map(c=>c*c))),acc=Math.round(clamp(100-drift*1.2));
+  if(acc>=80)flash([60,200,255],[20,60,255],.9);return [`Стабильность: ${acc}%`,`Стартовая нота ${Math.round(start)} Гц, среднее отклонение ${Math.round(drift)} центов`]}},
+{name:'Чувство ритма',fast:1,sub:'Хлопки или «та-та-та»',hint:'Хлопайте или говорите «та» в ровном темпе',dur:10,
+ frame(s,p){onset(s,p,220)},
+ end:s=>{if(s.hits.length<5)return null;const d=s.hits.slice(1).map((t,i)=>t-s.hits[i]),m=mean(d);return [`Ровность ритма: ${Math.round(clamp(100-dev(d)/m*250))}%`,`Темп: ${Math.round(60000/m)} BPM, ударов: ${s.hits.length}`]}},
+{name:'Мощность баса',sub:'Глубина голоса',hint:'Говорите своим самым глубоким голосом',dur:6,spec:1,
+ frame(s,p){if(p.rms<p.gate)return;let low=0,all=0;p.spec.forEach((db,i)=>{const hz=i*p.bin;if(hz<80||hz>4000)return;const e=10**(db/10);all+=e;if(hz<=180)low+=e});
+  if(all){s.fs.push(low/all);const deep=low/all>.4;$('slot').style.transform=deep?`translateY(${Math.sin(p.t/110)*5}px) scale(1.05)`:'';if(deep)flash([90,110,220],[30,30,110]);else tintTo=null}},
+ end:s=>{if(s.fs.length<20)return null;const v=Math.round(mean(s.fs)*100);return [`Глубина баса: ${v}%`,v>50?'Низкие частоты преобладают':v>25?'Низких частот умеренно':'Низких частот немного']}},
+{name:'Реакция на звук',fast:1,sub:'Скажите «А!» по сигналу',hint:'Дождитесь зелёной вспышки и скажите «А!» или хлопните',dur:12,
+ frame(s,p){s.at??=p.t+2000+Math.random()*3000;
+  if(!s.go){if(p.t>s.at){s.go=performance.now();flash([80,255,120],[0,180,70],.95);const o=ageAc.createOscillator(),v=ageAc.createGain();v.gain.value=.15;o.frequency.value=880;o.connect(v).connect(ageAc.destination);o.start();o.stop(ageAc.currentTime+.08)}
+   else if(p.t>700&&p.rms>.12){s.early=true;gameEnd()}return}
+  const ms=performance.now()-s.go;if(ms>130&&p.rms>.08){s.ms=Math.round(ms);gameEnd()}else if(ms>3000)gameEnd()},
+ end:s=>s.early?['Фальстарт','Дождитесь вспышки']:s.ms?[`${s.ms} мс`,s.ms<300?'Молниеносно!':s.ms<500?'Хорошая реакция':'Можно быстрее']:null}];
+function badge(t){$('badge').textContent=t;$('badge').animate([{opacity:0,translate:'0 10px'},{opacity:1,translate:'0 0'}],450);$('slot').animate([{filter:'hue-rotate(0deg)'},{filter:'hue-rotate(80deg) brightness(1.1)'},{filter:'hue-rotate(0deg)'}],1100)}
+function gameReset(){ageHalt();recording=false;G=null;tintTo=null;verdict();ecg([]);$('liego').disabled=false;$('liego').textContent='ВКЛЮЧИТЬ ЭФИР';$('again').hidden=true;ageSay(game.hint)}
+async function gameStart(){
+ gameReset();const id=ageRun,mode=game;recording=true;$('liego').textContent='ОСТАНОВИТЬ';
+ try{
+  const ac=ageAc=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false,...($('mic').value&&{deviceId:{exact:$('mic').value}})}});
+  if(id!==ageRun){stream.getTracks().forEach(t=>t.stop());return}
+  ageMic=stream;const an=ac.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.3;ac.createMediaStreamSource(stream).connect(an);
+  const x=new Float32Array(2048),spec=new Float32Array(1024),began=performance.now(),data=[];let last=0,shown=-1;
+  G={hits:[],fs:[],pauses:0,fill:0,quiet:0,said:0,flat:0,until:0,max:0,floor:1};
+  const tick=now=>{
+   if(id!==ageRun)return;const t=now-began;
+   if(t-last>=(mode.fast?0:30)){const dt=(t-last)/1000;last=t;an.getFloatTimeDomainData(x);const part=mode.fast?x.subarray(1536):x,rms=Math.sqrt(part.reduce((a,v)=>a+v*v,0)/part.length);
+    G.max=Math.max(G.max,rms);G.floor=Math.min(G.floor,rms);const gate=Math.max(.018,Math.min(G.floor*3,.06));
+    if(mode.spec)an.getFloatFrequencyData(spec);
+    const f=mode.pitch&&rms>gate?f0(x,ac.sampleRate):0;ageLevel=Math.min(1,rms*7);data.push({rms,j:0});if(data.length>90)data.shift();ecg(data);
+    mode.frame(G,{t,dt,rms,f,spec,gate,bin:ac.sampleRate/an.fftSize});if(id!==ageRun)return;
+    const left=Math.ceil(mode.dur-t/1000);if(mode.dur<=15&&left!==shown&&!/дБ/.test($('atext').textContent)){shown=left;$('atext').textContent=`${mode.hint}: ${left} с`}}
+   if(t>mode.dur*1000)return gameEnd();
+   requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+ }catch(e){if(id!==ageRun)return;gameReset();ageSay(micText(e))}
+}
+function gameEnd(){
+ if(!recording)return;recording=false;const result=G&&G.max>=.02&&game.end(G);ageHalt();$('liego').textContent='ВКЛЮЧИТЬ ЭФИР';$('again').hidden=false;
+ if(!result){tintTo=null;return ageSay(NOVOICE)}
+ if(game.name==='Шумомер'||game.name==='Мощность баса')setTimeout(()=>{if(!recording)tintTo=null},2500);
+ ageSay('Готово');verdict(`<b>${result[0]}</b><small>${result[1]}</small>`);
+}
+const ICONS=['<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8.5 10.5l2.5 2.5 4.5-5"/>','<path d="M13 2L4 14h7l-1 8 10-13h-7z"/>','<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7a2.5 2.5 0 1 1-2.5 2.5"/>','<path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>','<path d="M9 3h6l3 18H6zM7 16h10M12 16l5-10"/>','<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><path d="M12 7h.01M12 14h.01"/>','<circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4M18 8l1.5-1.5"/>'];
+GAMES.forEach((m,i)=>{
+ const b=document.createElement('button');b.innerHTML=`<svg class="sv" viewBox="0 0 24 24" aria-hidden="true">${ICONS[i]}</svg><b>${m.name}</b><small>${m.sub}</small>`;
+ b.onclick=()=>{starMenu(false);if(ctx)stop();game=m;ageOn=true;document.body.classList.add('aging');$('age').classList.add('open');$('age').scrollTop=0;lieMode(true);badge(m.name);gameReset()};
+ $('smenu').append(b);
+});
+[...$('smenu').children].forEach((b,i)=>b.style.setProperty('--i',i));
+
+/* окно «Подмена голоса» */
+const stabs=[...document.querySelectorAll('.stabs button')],panes=[...document.querySelectorAll('.spane')];
+stabs.forEach((t,i)=>t.onclick=()=>{$('spill').style.transform=`translateX(${i*100}%)`;stabs.forEach((x,j)=>x.setAttribute('aria-selected',i===j));panes.forEach((p,j)=>p.hidden=i!==j);panes[i].animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.22,1,.36,1)'})});
+const swapOpen=on=>{$('swap').classList.toggle('open',on);if(on)starMenu(false)};
+$('swapb').onclick=()=>swapOpen(true);$('sx').onclick=()=>swapOpen(false);$('swap').onclick=e=>{if(e.target===$('swap'))swapOpen(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape')swapOpen(false)});
+
+let flying=false,lineA=1,calm=1,talkOn=false,talkState='',muted=false,talkLevel=0;
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch{return ''}};
+// по умолчанию светлая тема, выбор запоминается
+document.querySelectorAll('#theme button')[store('vox_theme')==='dark'?1:0].click();
+document.querySelectorAll('#theme button').forEach((b,i)=>b.addEventListener('click',()=>store('vox_theme',i?'dark':'light')));
+
+/* аккаунты */
+const users=()=>{try{const list=JSON.parse(store('vox_users'))||[];if(list.length)return list.filter(u=>u.hash)}catch{}try{const old=JSON.parse(store('vox_account'));return old?.hash?[old]:[]}catch{return []}};
+const saveUser=u=>{const list=users().filter(x=>x.login!==u.login);list.push(u);store('vox_users',JSON.stringify(list));return users().some(x=>x.login===u.login)};
+const getCookie=n=>{try{const c=document.cookie.split('; ').find(x=>x.startsWith(n+'='));return c?decodeURIComponent(c.slice(n.length+1)):''}catch{return ''}};
+const setCookie=(n,v)=>{try{document.cookie=`${n}=${encodeURIComponent(v)}; max-age=${v?31536000:0}; path=/; SameSite=Lax`}catch{}};
+let signup=true,entering=false,current=store('vox_current_user')||store('vox_session')||getCookie('vox_current_user');
+const profile=()=>{if(!current)return;const u=users().find(u=>u.login===current);if(u)return u;try{const c=JSON.parse(getCookie('vox_user'));if(c.login===current)return c}catch{}};
+navigator.storage?.persist?.().catch(()=>{});
+function showAuth(on){document.activeElement?.blur();scrollTo(0,0);$('auth').classList.toggle('open',on);document.querySelector('main').inert=on;if(!on)$('accb').textContent=(profile()?.name[0]||'V').toUpperCase()}
+function authTab(up){
+ signup=up;$('aind').style.transform=`translateX(${up?0:100}%)`;
+ document.querySelectorAll('#atabs button').forEach((b,i)=>b.setAttribute('aria-selected',i===(up?0:1)));
+ $('aname').hidden=!up;$('apass').autocomplete=up?'new-password':'current-password';$('ago').textContent=up?'Создать аккаунт':'Войти';$('amsg').textContent='';
+ $('aform').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:350,easing:'cubic-bezier(.22,1,.36,1)'});
+}
+document.querySelectorAll('#atabs button').forEach((b,i)=>b.onclick=()=>authTab(!i));
+async function digest(text){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
+function setSession(login){
+ current=login;store('vox_current_user',login);store('vox_session','');
+ const u=login&&users().find(x=>x.login===login);
+ // в cookie только имя, логин и дата: без данных пароля
+ setCookie('vox_current_user',login);if(u)setCookie('vox_user',JSON.stringify({name:u.name,login:u.login,created:u.created}));else if(!login)setCookie('vox_user','');
+}
+function enter(login){
+ entering=true;$('ago').classList.add('load');setSession(login);
+ setTimeout(()=>{entering=false;$('ago').classList.remove('load');$('apass').value='';showAuth(false);
+  document.querySelector('main').animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:700,easing:'cubic-bezier(.22,1,.36,1)'})},700);
+}
+$('aform').onsubmit=async e=>{
+ e.preventDefault();if(entering)return;
+ const name=$('aname').value.trim(),login=$('alogin').value.trim().toLowerCase(),pass=$('apass').value,err=t=>{$('amsg').textContent=t;$('aform').animate({translate:['0','-8px','7px','-4px','0']},350)};
+ if((signup&&!name)||login.length<3||pass.length<6)return err('Заполните поля: логин от 3 символов, пароль от 6');
+ if(signup&&name.toLowerCase().replace(/[^a-z]/g,'').includes('voxliveofficial'))return err('Это имя зарезервировано');
+ if(!window.crypto?.subtle)return err('Откройте сайт по HTTPS, чтобы продолжить');
+ const old=users().find(u=>u.login===login);
+ if(signup){
+  if(old)return err('Такой аккаунт уже есть. Перейдите на вкладку «Вход»');
+  const salt=crypto.getRandomValues(new Uint32Array(2)).join('');
+  if(!saveUser({name,login,salt,hash:await digest(salt+pass),created:new Date().toISOString()}))return err('Браузер не даёт сохранить данные. Выйдите из режима инкогнито');
+ }else if(!old||old.hash!==await digest(old.salt+pass))return err('Неверный логин или пароль');
+ enter(login);
+};
+/* профиль: новые строки добавляются в profileRows */
+const profileRows=u=>[['Email или логин',u.login],['Статус','Локальный аккаунт'],['Дата регистрации',u.created?new Date(u.created).toLocaleDateString('ru-RU'):'не указана']];
+const accOpen=on=>$('acc').classList.toggle('open',on);
+$('accb').onclick=()=>{
+ const u=profile();if(!u)return showAuth(true);
+ $('pname').textContent=u.name;$('aava').textContent=u.name[0].toUpperCase();
+ $('prows').replaceChildren(...profileRows(u).map(([k,v])=>{const row=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');row.className='prow';a.textContent=k;b.textContent=v;row.append(a,b);return row}));
+ accOpen(true);
+};
+$('pclose').onclick=()=>accOpen(false);$('acc').onclick=e=>{if(e.target===$('acc'))accOpen(false)};
+$('pout').onclick=()=>{accOpen(false);starMenu(false);if(ctx)stop();setSession('');authTab(false);showAuth(true)};
+if(profile()){setSession(current);showAuth(false)}else{authTab(!users().length);showAuth(true)}
+
+/* эквалайзер: толстые однотонные столбики */
+function eqBars(c,level,data,t){
+ const d=Math.min(devicePixelRatio,2),W=Math.round(c.clientWidth*d),H=Math.round(c.clientHeight*d);if(!W)return;if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ const g=c.getContext('2d'),N=7,step=W/N,w=step*.62;g.clearRect(0,0,W,H);g.lineCap='round';g.lineWidth=w;g.strokeStyle=dark?'#ffffff':'#000000';c.v=c.v||Array(N).fill(.1);
+ for(let i=0;i<N;i++){const env=1-Math.abs(i-3)*.13,f=data?data[2+Math.abs(i-3)*6]/255:.6+.4*Math.sin(t/90+i*1.7);
+  c.v[i]+=(Math.min(1,.1+.06*Math.sin(t/420+i*.8)+level*f*1.3)*env-c.v[i])*.3;const x=(i+.5)*step,half=Math.max(1,c.v[i]*(H-w)/2);
+  g.beginPath();g.moveTo(x,H/2-half);g.lineTo(x,H/2+half);g.stroke()}
+}
+/* профили */
+const OFFICIAL='VOX // Live: Official';
+const contacts=()=>{try{return JSON.parse(store('vox_contacts'))||{}}catch{return {}}};
+const letters=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+const isOfficial=u=>!!u&&u.login===users().find(x=>letters(x.name)===letters(OFFICIAL))?.login;
+const person=id=>users().find(u=>u.login===id)||contacts()[id];
+const photo=a=>typeof a==='string'&&a.startsWith('data:image/')&&a.length<80000?a:'';
+function face(el,u){el.textContent=(u?.name?.[0]||'V').toUpperCase();if(photo(u?.avatar)){const i=new Image();i.alt='';i.src=u.avatar;el.replaceChildren(i)}}
+function nameInto(el,u){el.textContent=u.name;if(!isOfficial(u))return;const v=document.createElement('span');v.className='vf';v.tabIndex=0;v.setAttribute('aria-label','Подтверждённый аккаунт');
+ v.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ v.onclick=e=>{e.stopPropagation();v.classList.add('tip');setTimeout(()=>v.classList.remove('tip'),1800)};el.append(v)}
+
+function openProfile(u){
+ if(!u)return;const own=u.login===current;face($('aava'),u);nameInto($('pname'),u);$('pown').hidden=!own;
+ const rows=[[own?'Email или логин':'Ник',u.login],['Статус аккаунта',isOfficial(u)?'Официальный аккаунт сайта VOX // Live':'Обычный']];
+ $('prows').replaceChildren(...rows.map(([k,v])=>{const r=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');r.className='prow';a.textContent=k;b.textContent=v;r.append(a,b);return r}));
+ $('acc').classList.add('open');
+}
+$('accb').onclick=()=>openProfile(profile());
+function setAvatar(data){const u=users().find(x=>x.login===current);if(!u)return;u.avatar=data;saveUser(u);openProfile(u);face($('accb'),u)}
+$('preset').onclick=()=>setAvatar('');
+$('pfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(img.src);setAvatar(c.toDataURL('image/jpeg',.8))};img.src=URL.createObjectURL(f)};
+/* друзья */
+const social=()=>{try{return JSON.parse(store('vox_social'))||{}}catch{return {}}};
+const mine=all=>{const m=all[current]||(all[current]={friends:[],incoming:[],sent:[]});for(const k in m)m[k]=m[k].filter(id=>!id.startsWith('test:'));return m};
+function change(fn){const all=social();fn(mine(all),all);store('vox_social',JSON.stringify(all))}
+const drop=(l,id)=>{const i=l.indexOf(id);if(i>=0)l.splice(i,1)},add=(l,id)=>{if(!l.includes(id))l.push(id)};
+// одно действие с двух сторон: req, cancel, accept, decline, remove
+function friendOp(m,id,type,incoming){
+ if(type==='req')add(incoming?m.incoming:m.sent,id);
+ else{drop(m.incoming,id);drop(m.sent,id);if(type==='accept')add(m.friends,id);if(type==='remove')drop(m.friends,id)}
+}
+async function act(id,type){
+ const local=users().some(u=>u.login===id),mark=()=>change((m,all)=>{friendOp(m,id,type,false);if(local){const o=all[id]||(all[id]={friends:[],incoming:[],sent:[]});friendOp(o,current,type,true)}});
+ let failed=false;
+ if(!local)try{await send(id,{type})}catch{failed=true}
+ // добавление и принятие без доставки не засчитываются
+ if(!failed||!['req','accept'].includes(type))mark();
+ renderFriends();if(failed)$('flist').prepend('Собеседник не в сети: он пока не получил это действие');
+}
+let ftab=1,found=null;
+function row(u,buttons){const r=document.createElement('div'),n=document.createElement('span'),a=document.createElement('div');r.className='frow';a.className='ava';a.style.cssText='width:36px;height:36px;margin:0;font-size:15px';face(a,u);n.className='nm';nameInto(n,u);n.onclick=a.onclick=()=>openProfile(u);r.append(a,n);
+ for(const [label,fn] of buttons){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{b.animate([{scale:1},{scale:.9},{scale:1}],300);setTimeout(fn,250)};r.append(b)}return r}
+function renderFriends(){
+ const m=mine(social()),q=$('fq').value.trim().toLowerCase(),list=ids=>ids.map(person).filter(Boolean);$('fq').hidden=ftab!==1;
+ const relation=u=>m.friends.includes(u.login)?['Удалить',()=>act(u.login,'remove')]:m.sent.includes(u.login)?['Отменить',()=>act(u.login,'cancel')]:['Добавить',()=>act(u.login,'req')];
+ let rows=[];
+ if(ftab===0)rows=list(m.friends).map(u=>row(u,[['Позвонить',()=>callStart(u)],['Удалить',()=>act(u.login,'remove')]]));
+ if(ftab===2)rows=list(m.incoming).map(u=>row(u,[['Принять',()=>act(u.login,'accept')],['Отклонить',()=>act(u.login,'decline')]]));
+ if(ftab===1){const local=users().filter(u=>u.login!==current&&(u.name.toLowerCase().includes(q)||u.login===q));if(found&&found.login===q&&!local.some(u=>u.login===q))local.push(found);rows=local.map(u=>row(u,[relation(u)]))}
+ $('flist').replaceChildren(...rows);if(!rows.length)$('flist').textContent=ftab===1&&q.length>2?'Ищу в сети…':'Пока пусто';
+}
+let searchT;
+$('fq').oninput=()=>{renderFriends();clearTimeout(searchT);const q=$('fq').value.trim().toLowerCase();if(q.length<3||q===current)return;
+ searchT=setTimeout(()=>send(q,{type:'who'}).then(()=>{}).catch(()=>{if($('fq').value.trim().toLowerCase()===q&&$('flist').textContent==='Ищу в сети…')$('flist').textContent='Не найден или не в сети'}),600)};
+function slideTab(){const b=document.querySelector('#ftabs [aria-selected=true]'),s=$('find').style;s.width=b.offsetWidth+'px';s.transform=`translateX(${b.offsetLeft}px)`}
+new ResizeObserver(slideTab).observe($('ftabs'));
+document.querySelectorAll('#ftabs button').forEach((b,i,all)=>b.onclick=()=>{ftab=+b.dataset.t;all.forEach(x=>x.setAttribute('aria-selected',x===b));slideTab();renderFriends()});
+$('frb').onclick=()=>{starMenu(false);ftab=1;document.querySelectorAll('#ftabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==='1'));slideTab();renderFriends();$('fr').classList.add('open')};
+$('fclose').onclick=()=>$('fr').classList.remove('open');
+$('pclose').onclick=()=>{$('acc').classList.remove('open');if($('fr').classList.contains('open'))renderFriends()};
+/* сеть PeerJS */
+let peer=null,netId='';
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.append(s)});
+const lib=()=>window.Peer?Promise.resolve():script('https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js').catch(()=>script('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'));
+const peerId=async login=>'voxlive-'+(await digest(login)).slice(0,24);
+const card=()=>{const u=profile();return {login:current,name:u.name,avatar:photo(users().find(x=>x.login===current)?.avatar)}};
+async function online(){
+ if(!current||netId===current)return;offline();netId=current;
+ try{await lib();const id=await peerId(current);if(netId!==current)return;peer=new Peer(id);
+  peer.on('connection',c=>c.on('data',d=>receive(c,d)));peer.on('call',ring);
+  peer.on('disconnected',()=>setTimeout(()=>peer&&!peer.destroyed&&peer.reconnect(),3000));
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){if(calling&&!linked&&call)backup()}else if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type)){offline();setTimeout(online,5000)}});
+ }catch{netId='';setTimeout(online,15000)}
+}
+function offline(){peer?.destroy();peer=null;netId=''}
+async function send(login,msg){
+ online();for(let i=0;i<32&&!peer?.open;i++)await new Promise(r=>setTimeout(r,250));
+ if(!peer?.open)throw Error('нет сети');const to=await peerId(login);
+ return new Promise((ok,no)=>{const c=peer.connect(to,{reliable:true}),t=setTimeout(()=>{c.close();no()},7000);
+  c.on('open',()=>c.send({...msg,from:card()}));c.on('data',d=>{clearTimeout(t);receive(c,d);ok();setTimeout(()=>c.close(),300)})});
+}
+async function receive(c,d){
+ const f=d?.from,login=String(f?.login||'').slice(0,60);
+ // отправитель должен совпадать с адресом соединения
+ if(!login||c.peer!==await peerId(login)||!['who','ok','req','cancel','accept','decline','remove','bye'].includes(d.type))return;
+ if(d.type==='bye'){if(calling&&login===callWith)callEnd(true);return c.send({type:'ok',from:card()})}
+ const all=contacts();all[login]={login,name:String(f.name||login).slice(0,40),avatar:photo(f.avatar)};
+ if(d.type!=='who'&&d.type!=='ok'){if(d.type==='accept'&&!mine(social()).sent.includes(login))return;store('vox_contacts',JSON.stringify(all));change(m=>friendOp(m,login,d.type,true))}
+ if(login===$('fq').value.trim().toLowerCase()){found=all[login];store('vox_contacts',JSON.stringify(all))}
+ if(d.type!=='ok')c.send({type:'ok',from:card()});
+ if($('fr').classList.contains('open'))renderFriends();
+}
+/* звонки */
+let callWith='',calling=false,linked=false,callRun=0,call=null,incoming=null,oldVol,oldLag,remoteAn,dest,waitT;
+const eqData=new Uint8Array(512),remData=new Uint8Array(512);
+const anLevel=(an,data)=>{const x=new Float32Array(an.fftSize);an.getFloatTimeDomainData(x);an.getByteFrequencyData(data);return Math.min(1,Math.sqrt(x.reduce((a,v)=>a+v*v,0)/x.length)*7)};
+(function loop(t=0){
+ const lv=n?anLevel(n.an,eqData):0;
+ if(calling){eqBars($('eqm'),lv,n?eqData:null,t);eqBars($('eqp'),remoteAn?anLevel(remoteAn,remData):0,remoteAn?remData:null,t)}else eqBars($('eq'),lv,n?eqData:null,t);
+ requestAnimationFrame(loop);
+})();
+function callScreen(u){
+ calling=true;linked=false;callWith=u.login;face($('avp'),u);face($('avm'),card());nameInto($('cname'),u);$('cfx').value=cur;$('cmute').setAttribute('aria-pressed',false);
+ $('fr').classList.remove('open');$('acc').classList.remove('open');$('call').classList.add('open');
+}
+// свой голос с эффектом уходит в поток для собеседника, а не в динамик
+async function engine(){
+ const id=callRun;if(ctx)stop();oldVol=$('vol').value;oldLag=lag;$('vol').value=0;document.querySelectorAll('#mode button')[1].click();
+ $('raudio').play().catch(()=>{});await $('go').onclick();
+ if(id!==callRun||!ctx){if(id!==callRun&&ctx)stop();return}
+ dest=ctx.createMediaStreamDestination();n.comp.connect(dest);return dest.stream;
+}
+function link(c){
+ call=c;c.on('stream',remote=>{if(call!==c||!ctx)return;linked=true;clearTimeout(waitT);$('raudio').srcObject=remote;$('raudio').play().catch(()=>{});remoteAn=ctx.createAnalyser();ctx.createMediaStreamSource(remote).connect(remoteAn);$('cstat').textContent='Соединение установлено'});
+ c.on('close',()=>{if(call===c)callEnd(true)});
+}
+function backup(){clearTimeout(waitT);call=null;$('vol').value=80;apply_();$('cstat').textContent='Собеседник не в сети. Проверка связи: в наушниках вы слышите свой голос с эффектом'}
+const apply_=()=>$('vol').oninput();
+async function callStart(u){
+ if(busy||calling)return;callScreen(u);const id=++callRun;$('cin').hidden=true;$('cstat').textContent='Соединяю…';
+ const s=await engine();if(id!==callRun)return;if(!s){$('cstat').textContent=$('status').textContent;return}
+ if(!peer?.open)return backup();
+ const to=await peerId(u.login);if(id!==callRun)return;link(peer.call(to,s,{metadata:{login:current}}));waitT=setTimeout(backup,25000);
+}
+async function ring(c){
+ const login=String(c.metadata?.login||''),u=person(login);
+ if(calling||!u||!mine(social()).friends.includes(login)||c.peer!==await peerId(login))return c.close();
+ callScreen(u);callRun++;incoming=c;$('cin').hidden=false;$('cstat').textContent='Входящий звонок';
+ c.on('close',()=>{if(incoming===c)callEnd(true)});navigator.vibrate?.([300,200,300]);
+}
+$('cyes').onclick=async()=>{const c=incoming,id=callRun;if(!c)return;$('cin').hidden=true;$('cstat').textContent='Соединяю…';const s=await engine();if(id!==callRun)return;if(!s){$('cstat').textContent=$('status').textContent;return}incoming=null;link(c);c.answer(s)};
+function callEnd(remote){
+ if(!calling)return;
+ if(remote!==true&&!users().some(u=>u.login===callWith))send(callWith,{type:'bye'}).catch(()=>{});calling=false;callRun++;clearTimeout(waitT);const c=call||incoming;call=incoming=null;c?.close();
+ if(dest){if(ctx)stop();dest=null}remoteAn=null;$('raudio').srcObject=null;
+ if(oldVol!==undefined){if(ctx)stop();$('vol').value=oldVol;document.querySelectorAll('#mode button')[oldLag?0:1].click();oldVol=undefined}
+ $('call').classList.remove('open');
+}
+$('cend').onclick=$('cno').onclick=()=>callEnd();
+$('cmute').onclick=()=>{const m=$('cmute').getAttribute('aria-pressed')!=='true';$('cmute').setAttribute('aria-pressed',m);stream?.getTracks().forEach(t=>t.enabled=!m)};
+P.forEach((p,i)=>$('cfx').add(new Option(p[0],i)));
+$('cfx').onchange=()=>pick(+$('cfx').value);
+const baseAuth=showAuth;
+showAuth=on=>{baseAuth(on);if(!on){face($('accb'),users().find(u=>u.login===current)||profile());online()}};
+$('pout').onclick=()=>{callEnd();offline();$('acc').classList.remove('open');$('fr').classList.remove('open');starMenu(false);if(ctx)stop();setSession('');authTab(false);showAuth(true)};
+if(profile()){face($('accb'),users().find(u=>u.login===current)||profile());online()}
+</script>
+</body>
+</html>
